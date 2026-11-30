@@ -249,10 +249,9 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
         </label>
         <label>Dias parados
           <select id="cfg-rest">
-            <option value="1">Todos (100%)</option>
-            <option value="0.75">75%</option>
-            <option value="0.6">60%</option>
-            <option value="0.4">40%</option>
+            <option value="main">1 dia nas principais</option>
+            <option value="all">1 dia em toda parada</option>
+            <option value="none">Nenhum</option>
           </select>
         </label>
       </div>
@@ -296,10 +295,17 @@ const kmRange = () => scope === 'NE' ? [0, DATA.perfil.length - 1] : [ufBy[scope
 
 /* ---------- cronograma: configurações e cálculo ---------- */
 const CFG_KEY = 'cfg-viagem-v1';
-const cfg = {start: '2027-01-07', pace: 75, rest: 0.6};
+const cfg = {start: '2027-01-07', pace: 75, rest: 0.6, stay: 'main'};
 try { const sv = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (sv) { if (sv.start === '2027-01-04') sv.start = '2027-01-07'; Object.assign(cfg, sv); } } catch (e) {}
+cfg.rest = 0.6; if (!['main', 'all', 'none'].includes(cfg.stay)) cfg.stay = 'main';
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} };
-const restOf = s => Math.round((s.dias || 0) * cfg.rest);
+// Sem hotel não há por que ficar mais de 1 dia numa cidade: parada comum vale no máximo 1 dia.
+// Bate-voltas e passeios (lateral/opcional) seguem usando os dias sugeridos (60%).
+const restOf = s => {
+  if (s.lateral || s.opcional) return Math.round((s.dias || 0) * cfg.rest);
+  if (cfg.stay === 'none') return 0;
+  return (s.dias || 0) >= (cfg.stay === 'all' ? 1 : 2) ? 1 : 0;
+};
 const latDays = s => Math.max(restOf(s), Math.ceil((s.km_extra || 0) / cfg.pace));
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MESL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -777,7 +783,7 @@ function renderList() {
   }).join('') + (scope === 'NE' && !query ? `
     <div class="next"><div class="ttl">Rota completa</div>
       A volta fecha em <b>Tanque Novo</b>. Se quiser mudar algum trecho, é só pedir que eu redesenho essa parte.</div>` : '') + `
-    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${Math.round(cfg.rest * 100)}% dos dias parados sugeridos). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem cidade, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. Só cidades e vilas conhecidas entram na conta; postos de gasolina, fazendas e povoados pequenos não, então na prática costuma ter mais apoio. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
+    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem cidade, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. Só cidades e vilas conhecidas entram na conta; postos de gasolina, fazendas e povoados pequenos não, então na prática costuma ter mais apoio. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
 }
 list.addEventListener('click', ev => {
   const d = ev.target.closest('[data-done]');
@@ -848,10 +854,10 @@ function showTip(tip, x, y, strong, rest) {
 const paceSel = document.getElementById('cfg-pace');
 paceSel.innerHTML = Array.from({length: 11}, (_, i) => 50 + i * 5).map(v => `<option value="${v}">${v} km/dia</option>`).join('');
 const inStart = document.getElementById('cfg-start'), inRest = document.getElementById('cfg-rest');
-function syncCfgInputs() { inStart.value = cfg.start; paceSel.value = String(cfg.pace); inRest.value = String(cfg.rest); }
+function syncCfgInputs() { inStart.value = cfg.start; paceSel.value = String(cfg.pace); inRest.value = cfg.stay; }
 [inStart, paceSel, inRest].forEach(el => el.addEventListener('change', () => {
   cfg.start = /^\d{4}-\d{2}-\d{2}$/.test(inStart.value) ? inStart.value : '2027-01-07';
-  cfg.pace = +paceSel.value || 75; cfg.rest = +inRest.value || 0.6;
+  cfg.pace = +paceSel.value || 75; cfg.stay = inRest.value || 'main';
   saveCfg(); computeSchedule(); renderHeader(); renderList(); renderCrono();
 }));
 function renderCrono() {
@@ -881,7 +887,7 @@ function renderCrono() {
     }
     h += `<button class="crow ${BIG.has(s.tipo) ? 'k' : ''}" data-go="${s.id}"><span class="cd">${fDs(SCH.at[s.id])}</span><span class="cn">${s.lateral ? '↳ ' : ''}${s.nome}${s.opcional ? ' <small>(opcional)</small>' : chipEpoca(s)}</span></button>`;
   }
-  h += `<p class="cnote">Como calculo: ${cfg.pace} km por dia no plano, e cada 1.000 m de subida conta como 10 km a mais. Os dias parados são ${Math.round(cfg.rest * 100)}% dos que sugeri em cada parada; os bate-voltas usam os dias sugeridos ou o tempo de pedalar ida e volta, e os desvios opcionais não entram. As travessias de barco somam os dias da travessia. É uma estimativa para planejar: muda o ritmo e os descansos para ver o efeito nas épocas.</p>`;
+  h += `<p class="cnote">Como calculo: ${cfg.pace} km por dia no plano, e cada 1.000 m de subida conta como 10 km a mais. Como você não dorme em hotel, cada cidade tem no máximo 1 dia parado (por padrão só nas paradas principais); os bate-voltas e passeios usam os dias sugeridos ou o tempo de pedalar ida e volta, e os desvios opcionais não entram. As travessias de barco somam os dias da travessia. É uma estimativa para planejar: muda o ritmo e os descansos para ver o efeito nas épocas.</p>`;
   body.innerHTML = h;
   drawKmMes();
 }
