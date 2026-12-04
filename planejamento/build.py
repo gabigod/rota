@@ -15,7 +15,7 @@ def hav(a, b):
 
 track = []
 boat_at = set()
-for f in ['a.gpx', 'b.gpx', 'c.gpx', 'n1.gpx', 'n2.gpx', 'n3.gpx', 'n4.gpx', 'n5.gpx', 'n6.gpx', 'n7.gpx']:
+for f in ['ba1.gpx', 'c.gpx', 'n1.gpx', 'n2.gpx', 'n3.gpx', 'n4.gpx', 'n5.gpx', 'n6.gpx', 'n7.gpx']:
     p = gpx(f'{G}/{f}')
     if track and hav(track[-1], p[0]) < 0.05:
         p = p[1:]
@@ -122,53 +122,85 @@ stops = [
       fazer=['Reabastecer água antes do trecho seco até Livramento'],
       dica='Trecho quente e com pouca sombra; leve pelo menos 3 litros.'),
  dict(id='livramento', nome='Livramento de Nossa Senhora', lat=-13.6428, lon=-41.8411, tipo='Apoio', dias=0,
-      resumo='Pé da serra. Daqui começa a subida forte até Rio de Contas.',
-      fazer=['Comer bem antes da serra', 'Cachoeira do Véu de Noiva fica no caminho da subida'],
-      dica='A subida tem uns 600 m de desnível em pouco mais de 10 km. Faça de manhã.'),
- dict(id='rio-de-contas', nome='Rio de Contas', lat=-13.5789, lon=-41.8114, tipo='Base', dias=1,
-      resumo='Cidade colonial do século XVIII, tombada, a mais de 1.000 m de altitude. Clima fresco.',
+      resumo='Cidade grande do sertão, no pé da serra, com mercado, farmácia e hospedagem. Daqui a rota segue para o sul, sem subir a serra.',
+      fazer=['Comer bem e comprar comida para dois dias', 'Rio de Contas fica a 12 km: desvio opcional'],
+      dica='O caminho mais fácil segue pelo vale, com pouca subida, até Dom Basílio e Brumado. Subir a Rio de Contas são uns 500 m de desnível em 12 km: só vale se quiser um dia de passeio.'),
+ dict(id='rio-de-contas', nome='Rio de Contas', lat=-13.5789, lon=-41.8114, tipo='Atração', dias=1, lateral=True, opcional=True, km_extra=24,
+      resumo='Cidade colonial do século XVIII, tombada, perto de 1.000 m de altitude. Clima fresco.',
       fazer=['Centro histórico e Igreja de Santana', 'Cachoeira do Fraga e Poço do Raposo', 'Dia parado para descansar as pernas'],
-      dica='Alternativa de terra: Catolés e Pico do Barbado (ponto mais alto do Nordeste) via Piatã até Mucugê. São uns 144 km com 2.780 m de subida.'),
- dict(id='ibicoara', nome='Ibicoara', lat=-13.409, lon=-41.284, tipo='Base', dias=1,
+      dica='Desvio opcional a partir de Livramento: 12 km de subida forte, uns 500 m de desnível, e a mesma descida na volta. Suba de manhã.'),
+ dict(id='brumado', nome='Brumado', lat=-14.2021, lon=-41.6696, tipo='Apoio', dias=0,
+      resumo='Cidade de uns 70 mil habitantes, a "capital do minério" por causa da magnesita da Serra das Éguas. Tem supermercados, farmácias e hospedagem.',
+      fazer=['Fazer a última compra grande antes do trecho seco até Tanhaçu', 'Revisar freios, corrente e pneus'],
+      dica='São uns 75 km até Tanhaçu, quentes e com pouca sombra. Saia cedo e leve bastante água.'),
+ dict(id='tanhacu', nome='Tanhaçu', lat=-14.0197, lon=-41.2473, tipo='Apoio', dias=0,
+      resumo='Cidade pequena de apoio no sertão, com mercado e posto. Daqui sai o desvio opcional para a Chapada Diamantina.',
+      fazer=['Reabastecer água e comida', 'Chapada Diamantina: Ibicoara fica a uns 80 km daqui, subindo para mais de 1.000 m'],
+      dica='Ibicoara, Mucugê, Andaraí, Lençóis, Capão e Pai Inácio fazem parte de um desvio só: o km de cada ponto já é a ida e volta desde Tanhaçu, então não some um com o outro. O próximo apoio, Contendas do Sincorá, é pequeno e fica a uns 50 km.'),
+ dict(id='ibicoara', nome='Ibicoara', lat=-13.409, lon=-41.284, tipo='Atração', dias=1, lateral=True, opcional=True, km_extra=165,
       resumo='Base para a Cachoeira do Buracão, uma das mais bonitas da Chapada.',
       fazer=['Bate-volta de bike até o Buracão (58 km ida e volta)'],
-      dica='Guia local é obrigatório no Buracão. Combine na véspera em Ibicoara.'),
- dict(id='buracao', nome='Cachoeira do Buracão', lat=-13.3157, lon=-41.1626, tipo='Bate-volta', dias=0, lateral=True, km_extra=58,
+      dica='Desvio opcional a partir de Tanhaçu: uns 82 km, com 1.300 m de subida, até uma cidade a 1.000 m de altitude. Guia local é obrigatório no Buracão. Combine na véspera em Ibicoara.'),
+ dict(id='buracao', nome='Cachoeira do Buracão', lat=-13.3157, lon=-41.1626, tipo='Bate-volta', dias=0, lateral=True, opcional=True, km_extra=223,
       resumo='Cachoeira de uns 85 m dentro de um cânion. Chega-se nadando pelo rio entre paredões.',
       fazer=['Nadar pelo cânion até a queda', 'Mirante no alto da cachoeira'],
-      dica='Vale o desvio. Estrada de terra no final; leve colete se for nadar com pouca experiência.'),
- dict(id='mucuge', nome='Mucugê', lat=-13.005, lon=-41.371, tipo='Base', dias=1,
+      dica='Vale o desvio. De Ibicoara são 58 km ida e volta; os 223 km contam desde Tanhaçu. Estrada de terra no final; leve colete se for nadar com pouca experiência.'),
+ dict(id='mucuge', nome='Mucugê', lat=-13.005, lon=-41.371, tipo='Atração', dias=1, lateral=True, opcional=True, km_extra=301,
       resumo='Cidade do ciclo do diamante. Noites frias, centro histórico bem conservado.',
       fazer=['Cemitério Bizantino', 'Parque Municipal da Sempre-Viva', 'Projeto Sempre Viva e cachoeiras do Tiburtino'],
-      dica='Leve agasalho: à noite pode fazer menos de 15 °C.'),
- dict(id='andarai', nome='Andaraí', lat=-12.807, lon=-41.331, tipo='Base', dias=1,
+      dica='Desvio opcional: de Ibicoara são mais uns 68 km. Leve agasalho: à noite pode fazer menos de 15 °C.'),
+ dict(id='andarai', nome='Andaraí', lat=-12.807, lon=-41.331, tipo='Atração', dias=1, lateral=True, opcional=True, km_extra=372,
       resumo='Porta de entrada do Vale do Pati e de Igatu.',
       fazer=['Igatu, a "Machu Picchu baiana", uns 6 km de subida em pedra', 'Opcional: trekking de 3 a 5 dias no Vale do Pati (a pé, deixando a bike na cidade)'],
-      dica='A subida para Igatu é calçamento de pedra irregular. Dá para ir de bike sem bagagem.'),
- dict(id='lencois', nome='Lençóis', lat=-12.563, lon=-41.389, tipo='Base', dias=2,
+      dica='Desvio opcional: uns 35 km depois de Mucugê. A subida para Igatu é calçamento de pedra irregular. Dá para ir de bike sem bagagem.'),
+ dict(id='lencois', nome='Lençóis', lat=-12.563, lon=-41.389, tipo='Atração', dias=2, lateral=True, opcional=True, km_extra=435,
       resumo='Capital turística da Chapada Diamantina. Muita estrutura, campings e agências.',
       fazer=['Ribeirão do Meio (escorregador natural, trilha fácil)', 'Rio Serrano e Salão de Areias', 'Bom ponto para revisar a bike'],
-      dica='Os passeios mais longes da cidade costumam exigir carro; foque no que dá a pé.'),
- dict(id='capao', nome='Vale do Capão', lat=-12.6095, lon=-41.5013, tipo='Base', dias=2,
+      dica='Desvio opcional: uns 31 km depois de Andaraí. Os passeios mais longes da cidade costumam exigir carro; foque no que dá a pé.'),
+ dict(id='capao', nome='Vale do Capão', lat=-12.6095, lon=-41.5013, tipo='Atração', dias=2, lateral=True, opcional=True, km_extra=478,
       resumo='Vila alternativa no meio das serras, com muitos campings.',
       fazer=['Cachoeira da Fumaça por cima (uns 6 km de trilha, ida)', 'Riachinho e Poço Angélica'],
-      dica='Sinal de celular fraco. Baixe os mapas offline antes de subir.'),
- dict(id='pai-inacio', nome='Morro do Pai Inácio', lat=-12.4556, lon=-41.4731, tipo='Atração', dias=0,
+      dica='Desvio opcional: uns 22 km depois de Lençóis. Sinal de celular fraco. Baixe os mapas offline antes de subir.'),
+ dict(id='pai-inacio', nome='Morro do Pai Inácio', lat=-12.4556, lon=-41.4731, tipo='Atração', dias=0, lateral=True, opcional=True, km_extra=554,
       resumo='Cartão-postal da Chapada, na BR-242. Subida curta a pé até o topo.',
       fazer=['Pôr do sol no topo', 'Bate-volta para Pratinha e Lapa Doce'],
-      dica='Abre das 9h às 17h. Dá para deixar a bike na base.'),
- dict(id='pratinha', nome='Gruta da Pratinha e Lapa Doce', lat=-12.3535, lon=-41.5402, tipo='Bate-volta', dias=0, lateral=True, km_extra=39,
+      dica='Desvio opcional: uns 38 km depois do Capão. Abre das 9h às 17h. Dá para deixar a bike na base.'),
+ dict(id='pratinha', nome='Gruta da Pratinha e Lapa Doce', lat=-12.3535, lon=-41.5402, tipo='Bate-volta', dias=0, lateral=True, opcional=True, km_extra=593,
       resumo='Água azul dentro de gruta (Pratinha) e uma das maiores cavernas da região (Lapa Doce), em Iraquara.',
       fazer=['Flutuar na Pratinha', 'Visita guiada na Lapa Doce'],
-      dica='Substitui o Poço Azul e o Poço Encantado com menos desvio (39 km contra 75 km).'),
- dict(id='itaberaba', nome='Itaberaba', lat=-12.527, lon=-40.306, tipo='Apoio', dias=0,
-      resumo='Cidade grande no meio do trecho até o Recôncavo. Boa para descansar e comprar peças.',
-      fazer=['Lojas de bike e mercado grande'],
-      dica='BR-242 tem caminhões. Use o acostamento e luz traseira mesmo de dia.'),
+      dica='Substitui o Poço Azul e o Poço Encantado com menos desvio (39 km ida e volta a partir do Pai Inácio, contra 75 km). Os 593 km contam desde Tanhaçu.'),
+ dict(id='contendas', nome='Contendas do Sincorá', lat=-13.7537, lon=-41.048, tipo='Apoio', dias=0,
+      resumo='Cidade de uns 4 mil habitantes na beira da serra. É a última parada antes da subida até Maracás, uns 85 km à frente sem cidade no caminho.',
+      fazer=['Encher todas as garrafas e comprar comida para o dia seguinte', 'Dormir aqui para começar a subida bem cedo'],
+      dica='A subida até Maracás são uns 1.100 m em 85 km, mas é suave: só uns 2 km passam de 6% (a rampa mais forte chega a 6,6%). Saia cedo e, se a perna pesar, acampe no caminho, perto de uma casa ou de um posto.'),
+ dict(id='maracas', nome='Maracás', lat=-13.4355, lon=-40.4323, tipo='Base', dias=1,
+      resumo='Cidade serrana a quase 1.000 m de altitude, com uns 28 mil habitantes. É o ponto mais alto desta parte da rota e o clima é mais fresco que no vale.',
+      fazer=['Descansar depois da subida', 'Praça Rui Barbosa e feira livre', 'Comprar comida para os próximos dois dias'],
+      dica='Dali a rota desce aos poucos até o Recôncavo, com ladeiras pelo caminho: a maior fica entre Maracás e Nova Itarana (uns 500 m de subida).'),
+ dict(id='nova-itarana', nome='Nova Itarana', lat=-13.0241, lon=-40.0653, tipo='Apoio', dias=0,
+      resumo='Cidade pequena de apoio no meio do trecho entre Maracás e Amargosa.',
+      fazer=['Reabastecer água e comida'],
+      dica='Daqui até Amargosa a estrada desce de uns 550 para uns 400 m. Milagres, no meio do caminho, e Amargosa têm mais comércio.'),
+ dict(id='amargosa', nome='Amargosa', lat=-13.0215, lon=-39.602, tipo='Apoio', dias=0,
+      resumo='Cidade de uns 37 mil habitantes no Recôncavo Sul, com campus da universidade federal, comércio completo e hospedagem.',
+      fazer=['Fazer compras e carregar o celular', 'Baixar os mapas offline do Recôncavo'],
+      dica='Daqui até Santo Antônio de Jesus são uns 50 km, com Varzedo no meio e umas 500 m de subida em ladeiras. Depois de Santo Antônio a rota desce até quase o nível do mar.'),
+ dict(id='santo-antonio-de-jesus', nome='Santo Antônio de Jesus', lat=-12.9614, lon=-39.2584, tipo='Base', dias=1,
+      resumo='Maior cidade do Recôncavo Sul, com uns 103 mil habitantes, conhecida como a capital do Recôncavo. Última cidade grande antes de Salvador.',
+      fazer=['Compras, lavanderia e internet', 'Revisar a bike antes da região de Salvador'],
+      dica='Daqui são uns 63 km até Cachoeira, por estradas do Recôncavo com ladeiras curtas, e depois uns 117 km até Salvador. No caminho há várias cidades para reabastecer: Conceição do Almeida, Sapeaçu, Cruz das Almas e Governador Mangabeira.'),
  dict(id='cachoeira', nome='Cachoeira', lat=-12.605, lon=-38.964, tipo='Atração', dias=1,
       resumo='Cidade histórica do Recôncavo, à beira do Rio Paraguaçu, ligada a São Félix por ponte de ferro.',
       fazer=['Casario colonial e Irmandade da Boa Morte', 'Atravessar a ponte para São Félix'],
-      dica='Trecho final até Salvador tem trânsito pesado. Entre na cidade cedo, num domingo se der.'),
+      dica='Fica no caminho, uns 63 km depois de Santo Antônio de Jesus. Daqui até Santo Amaro são uns 36 km.'),
+ dict(id='santo-amaro', nome='Santo Amaro', lat=-12.5472, lon=-38.7119, tipo='Apoio', dias=0,
+      resumo='Cidade do Recôncavo, terra de Caetano Veloso e Maria Bethânia, com casario histórico no centro.',
+      fazer=['Dar uma volta pelo centro histórico', 'Comprar comida e água para o trecho até Simões Filho'],
+      dica='Daqui são uns 50 km até Simões Filho, passando perto de Candeias, com mais caminhões e movimento. Saia cedo.'),
+ dict(id='simoes-filho', nome='Simões Filho', lat=-12.7864, lon=-38.4031, tipo='Apoio', dias=0,
+      resumo='Cidade industrial na região metropolitana de Salvador, a uns 30 km do centro. Última parada antes da capital.',
+      fazer=['Se o dia permitir, parar aqui e entrar em Salvador na manhã seguinte', 'Comprar água e comida'],
+      dica='Os 30 km até Salvador têm muito trânsito e áreas urbanas movimentadas. Entre de manhã cedo e, se der, num domingo; evite chegar à noite.'),
  dict(id='salvador', nome='Salvador', lat=-12.9736, lon=-38.5097, tipo='Base', dias=3,
       resumo='Primeira capital do Brasil. Pelourinho, Farol da Barra e a orla.',
       fazer=['Pelourinho e Elevador Lacerda', 'Pôr do sol no Farol da Barra', 'Sair pela orla até Itapuã rumo ao norte'],
@@ -271,14 +303,23 @@ for a, b in zip(cuts, cuts[1:]):
 line = [l for l in line if len(l) > 1]
 print('line pts', len(line))
 # profile every 1 km
+# A grade de 1 km (perfil, cidades no caminho e cortes por estado) é alinhada à da rota antiga, que passava pela
+# Chapada Diamantina e chegava a Salvador no km OLD_SALVADOR_KM. Assim, tudo depois de Salvador (cidades no caminho,
+# água, GPX por estado) sai exatamente igual ao de antes: só o primeiro trecho da Bahia mudou.
+OLD_SALVADOR_KM = 838.7772960356052
+SHIFT = OLD_SALVADOR_KM - cum[byid['salvador']['idx']]
+GRID_C = math.ceil(SHIFT)
+GRID0 = GRID_C - SHIFT          # km da primeira amostra (entre 0 e 1)
+def kidx(s):
+    # índice da amostra do perfil que fica na parada (o km é arredondado a 0,1 antes, como era)
+    return max(0, round(round(cum[s['idx']] + SHIFT, 1)) - GRID_C)
 prof = []
-t = 0.0
 i = 0
-while t <= cum[-1]:
+while GRID0 + len(prof) <= cum[-1]:
+    t = GRID0 + len(prof)
     while i < len(cum)-1 and cum[i+1] < t:
         i += 1
     prof.append([round(track[i][2]), round(track[i][1],3), round(track[i][0],3)])
-    t += 1.0
 
 def side(f):
     p = gpx(f'{G}/{f}')
@@ -360,7 +401,7 @@ for r in merged:
     order.append(code)
 for x in stops:
     if x['uf'] is None and not x.get('lateral'):
-        k0 = round(x['km'])
+        k0 = kidx(x)
         cand = range(max(0, k0 - 2), min(len(prof), k0 + 6))
         best_k = min(cand, key=lambda q: hav((x['lat'], x['lon']), (prof[q][2], prof[q][1])))
         x['uf'] = prof[best_k][3]
@@ -422,7 +463,7 @@ onr2 = [x for x in stops if not x.get('lateral')]
 for e in etapas:
     if e.get('barco'): continue
     a, b = byid[e['de']], byid[e['para']]
-    ka, kb = int(round(a['km'])), int(round(b['km']))
+    ka, kb = kidx(a), kidx(b)
     found = {}
     for k in range(ka, min(kb, len(prof) - 1) + 1):
         el, lon, lat = prof[k][0], prof[k][1], prof[k][2]
@@ -532,7 +573,7 @@ def write_zip(code, title, segs, wpts, lats):
 for u in ufs:
     sts_ = [x for x in stops if x['uf'] == u['sigla']]
     lats_ = [(x['nome'], data['laterais'][x['id']]) for x in sts_ if x.get('lateral') and x['id'] in data['laterais']]
-    write_zip(u['sigla'], u['nome'], segs_for(u['de'], u['ate'] + 1), sts_, lats_)
+    write_zip(u['sigla'], u['nome'], segs_for(0 if u['de'] == 0 else u['de'] + GRID0, u['ate'] + 1 + GRID0), sts_, lats_)
 write_zip('NE', 'Rota inteira', segs_for(0, cum[-1] + 1), stops, [(x['nome'], data['laterais'][x['id']]) for x in stops if x.get('lateral') and x['id'] in data['laterais']])
 data['gpx'] = gpx_index
 print('gpx', len(gpx_index), 'rota inteira', gpx_index['NE'])

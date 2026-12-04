@@ -585,7 +585,7 @@ function layout() {
   drawStops(); drawLeg();
   requestAnimationFrame(() => { map.invalidateSize(); if (scope === 'NE') map.fitBounds(routeBounds(), {paddingTopLeft: [24, 24], paddingBottomRight: [24, 96], animate: false}); else fitScope(); });
 }
-const LEFT = new Set(['capao', 'pratinha', 'livramento', 'paramirim', 'tanque-novo', 'mucuge', 'rio-de-contas']);
+const LEFT = new Set(['capao', 'pratinha', 'livramento', 'paramirim', 'tanque-novo', 'mucuge', 'rio-de-contas', 'santo-antonio-de-jesus']);
 function labelPos(d) {
   if (LEFT.has(d.id)) return [-10, 4, 'end'];
   if (d.id === 'lencois-ma') return [0, -11, 'middle'];

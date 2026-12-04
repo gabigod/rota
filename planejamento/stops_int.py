@@ -893,7 +893,10 @@ SEGS[_i:_i + 1] = [('gpx', 'g10.gpx', None, None), ('gpx', 'g9.gpx', (-16.735115
 
 # desvios com traçado (linha tracejada); os com opcional=True ficam fora do cronograma
 LAT_FILES = {'cruz-condor': 's12.gpx', 'cejar': 's13.gpx', 'humahuaca': 's14.gpx', 'tortel': 's15.gpx',
-             'tiwanaku': 's16.gpx', 'nobres': 's17.gpx', 'pinguino-rei': 's18.gpx', 'lagunas': 's19.gpx'}
+             'tiwanaku': 's16.gpx', 'nobres': 's17.gpx', 'pinguino-rei': 's18.gpx', 'lagunas': 's19.gpx',
+             # Bahia: desvios opcionais da Chapada Diamantina, cada traço vai do ponto anterior até o ponto
+             'rio-de-contas': 's20.gpx', 'ibicoara': 's21.gpx', 'mucuge': 's22.gpx', 'andarai': 's23.gpx',
+             'lencois': 's24.gpx', 'capao': 's25.gpx', 'pai-inacio': 's26.gpx'}
 
 _byid = {x['id']: x for x in INT}
 def _set(id_, **kw):
@@ -1009,8 +1012,9 @@ _set('futaleufu', uf_fix='CL2')
 # paradas do começo da rota (Bahia e Maranhão), que o build.py monta antes de juntar o INT
 def POST(stops):
     by = {x['id']: x for x in stops}
-    by['salvador']['dica'] = ('Guarde a bike na hospedagem para andar no centro histórico. A terça de Carnaval de 2027 é 9 de fevereiro e, em Salvador, '
-                              'a festa começa na quinta antes. Pelo cronograma você chega logo antes: ou fica para o Carnaval, ou siga cedo para o norte, '
+    by['salvador']['dica'] = ('Guarde a bike na hospedagem para andar no Pelourinho e no centro histórico. A terça de Carnaval de 2027 é 9 de fevereiro e, '
+                              'em Salvador, a festa começa na quinta antes, dia 4. Pelo cronograma você chega em meados de janeiro, mais de duas semanas antes: '
+                              'não vale esperar o Carnaval, siga para o norte. Quem passar na semana da festa precisa reservar cedo, '
                               'porque a hospedagem fica cara e lotada até na Linha Verde.')
     by['lencois-ma']['dica'] = ('Pelo cronograma você chega no fim de abril: as lagoas costumam estar com metade a dois terços da água, e abril é o mês que mais chove. '
                                 'Bike não entra no parque (carro só com autorização do ICMBio): vá de 4x4 credenciado até as lagoas e ande nas dunas. '
