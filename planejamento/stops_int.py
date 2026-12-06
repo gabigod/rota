@@ -469,7 +469,7 @@ INT += [
  dict(id='san-julian', nome='Puerto San Julián', lat=-49.3065, lon=-67.7275, tipo='Atração', dias=1,
       resumo='Baía onde Fernão de Magalhães passou o inverno em 1520.',
       fazer=['Réplica da nau Victoria', 'Circuito costeiro com pinguins'],
-      dica='Trecho longo e vazio até Caleta Olivia.'),
+      dica='Trecho longo e vazio até Caleta Olivia. O traçado aproximado (o que o komoot não tem) vai de Río Gallegos até aqui: o km desses 360 km é estimado e o GPX mostra o trecho como uma polilinha de poucos pontos.'),
  dict(id='caleta-olivia', nome='Caleta Olivia', lat=-46.4393, lon=-67.5281, tipo='Apoio', dias=0,
       resumo='Cidade petroleira na costa do Golfo San Jorge.',
       fazer=['Reabastecer'],
