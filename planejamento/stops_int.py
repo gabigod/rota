@@ -465,7 +465,7 @@ INT += [
  dict(id='piedra-buena', nome='Comandante Luis Piedra Buena', lat=-49.98, lon=-68.91, tipo='Apoio', dias=0,
       resumo='Vila no Rio Santa Cruz, perto do Parque Nacional Monte León.',
       fazer=['Opcional: Monte León, com pinguins e falésias'],
-      dica='Ruta 3: retas longas e vento lateral do oeste.'),
+      dica='Ruta 3: retas longas e vento lateral do oeste. O traço do komoot desvia da cidade e volta para a Ruta 3 depois dela: no mapa, a linha tracejada é o caminho aproximado por aqui.'),
  dict(id='san-julian', nome='Puerto San Julián', lat=-49.3065, lon=-67.7275, tipo='Atração', dias=1,
       resumo='Baía onde Fernão de Magalhães passou o inverno em 1520.',
       fazer=['Réplica da nau Victoria', 'Circuito costeiro com pinguins'],
@@ -880,7 +880,7 @@ EPOCAS = {
  'chalten': {'m': [11, 12, 1, 2, 3], 't': 'Trilhas abertas: novembro a março'},
  'paine': {'m': [11, 12, 1, 2, 3], 't': 'Torres del Paine: novembro a março'},
  'ushuaia': {'m': [11, 12, 1, 2, 3], 't': 'Terra do Fogo: novembro a março'},
- 'valdes': {'m': [3, 4, 6, 7, 8, 9, 10, 11, 12], 't': 'Orcas em março e abril; baleias de junho a dezembro'},
+ 'valdes': {'m': [6, 7, 8, 9, 10, 11, 12], 't': 'Baleias-francas de junho a dezembro (orcas em março e abril)'},
 }
 
 # ---- revisão final (27/11/2026): saída em 7/1, Colca, Humahuaca, Cejar, Goiás, Cipó e Diamantina, desvios opcionais ----
@@ -971,7 +971,7 @@ _insert_after(INT, 'bh', [
  dict(id='serra-cipo', nome='Serra do Cipó', lat=-19.3436, lon=-43.626, tipo='Imperdível', dias=2,
       resumo='Parque nacional de campos de pedra, cânions e cachoeiras, perto de BH.',
       fazer=['Cachoeira da Farofa e Cânion das Bandeirinhas, no parque nacional', 'Cachoeira Véu da Noiva', 'Pedalar nas estradas de terra da serra'],
-      dica='Daqui até Diamantina você segue o Caminho dos Diamantes da Estrada Real, com muita subida. Em setembro, fim da seca, as cachoeiras ficam mais fracas e pode ter queimada.'),
+      dica='Daqui até Diamantina você segue o Caminho dos Diamantes da Estrada Real, com muita subida. Passando em maio, começo da seca, as cachoeiras ainda estão fortes e chove pouco.'),
  dict(id='conceicao-md', nome='Conceição do Mato Dentro', lat=-19.0378, lon=-43.425, tipo='Atração', dias=1,
       resumo='Cidade histórica da Estrada Real e base para a Cachoeira do Tabuleiro.',
       fazer=['Cachoeira do Tabuleiro, a mais alta de Minas, com uns 273 m de queda', 'Centro histórico'],
@@ -1000,11 +1000,11 @@ _set('uyuni', dica='Depois do salar a rota sobe para o norte, rumo a Oruro e La 
 _set('cochrane', dica='Daqui a Villa O\'Higgins são uns 230 km de rípio com pouquíssimo apoio. No meio fica a entrada para Caleta Tortel.')
 _set('villa-ohiggins', dica='O barco para Candelario Mancilla sai de 1º de novembro a 30 de abril, em poucos dias da semana (em março e abril, só às segundas e quintas). Confirme as datas e reserve antes.')
 _set('trelew', fazer=['Museu Paleontológico Egidio Feruglio', 'Gaiman, a vila galesa do chá, a uns 17 km'],
-     dica='A pinguinera de Punta Tombo, uns 110 km ao sul, só tem pinguins de setembro a abril. Em maio, quando você passa, eles já foram embora.')
+     dica='A pinguinera de Punta Tombo, uns 110 km ao sul, tem pinguins de setembro a abril: no cronograma deste app (saída em 7 de janeiro), você passa aqui em meados de janeiro e ainda pega a temporada. Confirme o horário das visitas antes de ir.')
 _set('madryn', fazer=['Lobos-marinhos de Punta Loma, a uns 15 km', 'Mergulho com leões-marinhos'],
-     dica='Pelo cronograma você passa em maio, entre a época das orcas (até abril) e a das baleias (de junho a dezembro; as primeiras às vezes chegam no fim de maio).')
+     dica='Baleias-francas de junho a dezembro e orcas caçando na praia por volta de março e abril. Em janeiro, quando você passa pelo cronograma deste app, não tem nem uma coisa nem outra: ficam os lobos-marinhos de Punta Loma e o mergulho.')
 _set('valdes', tipo='Atração', opcional=True,
-     dica='Desvio opcional: em maio não tem baleias nem pinguins. Ficam elefantes e lobos-marinhos, guanacos e a paisagem. Só vale se as baleias já tiverem chegado; pergunte em Madryn.')
+     dica='Desvio opcional: em janeiro não tem baleias nem orcas. Ficam elefantes e lobos-marinhos, guanacos e a paisagem. Pode valer pelo rípio e pelas praias, mas não conte com os bichos grandes: confirme com quem está em Madryn.')
 _set('bh', dica='Saia pela MG-010 rumo à Serra do Cipó. Dentro de BH, use as ciclovias da Pampulha: a cidade é muito montanhosa.')
 _set('posadas', uf_fix='AR5')
 _set('futaleufu', uf_fix='CL2')
@@ -1016,7 +1016,7 @@ def POST(stops):
                               'em Salvador, a festa começa na quinta antes, dia 4. Pelo cronograma você chega em meados de janeiro, mais de duas semanas antes: '
                               'não vale esperar o Carnaval, siga para o norte. Quem passar na semana da festa precisa reservar cedo, '
                               'porque a hospedagem fica cara e lotada até na Linha Verde.')
-    by['lencois-ma']['dica'] = ('Pelo cronograma você chega no fim de abril: as lagoas costumam estar com metade a dois terços da água, e abril é o mês que mais chove. '
+    by['lencois-ma']['dica'] = ('Pelo cronograma você chega no começo de março: as lagoas ainda estão enchendo com as chuvas, e março e abril são os meses que mais chove. '
                                 'Bike não entra no parque (carro só com autorização do ICMBio): vá de 4x4 credenciado até as lagoas e ande nas dunas. '
                                 'A travessia a pé de 3 dias exige guia.')
     by['barreirinhas']['dica'] = 'Deixe a bike na pousada: os passeios para as lagoas são de 4x4. Para Atins não tem asfalto; vá de barco pelo Rio Preguiças ou de 4x4.'

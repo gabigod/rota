@@ -33,6 +33,7 @@ pending_gap = False
 aprox = []
 def near(t, c):
     return min(range(len(t)), key=lambda i: (t[i][0]-c[0])**2 + (t[i][1]-c[1])**2)
+
 for seg in SEGS:
     if seg[0] == 'gap':
         pending_gap = True
@@ -68,7 +69,9 @@ for seg in SEGS:
         a = len(track)
         track += dense
         for i in range(a, len(track)): scale[i] = f
-        aprox.append((a - 1, len(track) - 1))
+        # o rastro aqui é o 'dense' (espaçado); guardar o índice inicial real (o vértice anterior
+        # era descartado) para o corte do mapa incluir o trecho aproximado inteiro
+        aprox.append((a, len(track) - 1))
         print('aprox seg', km, 'poly', round(L), 'f', round(f, 2))
 cum = [0.0]
 for i in range(1, len(track)):
@@ -542,7 +545,19 @@ def segs_for(km_a, km_b):
     cuts_ = [ia] + [x for x in sorted(boat_at) if ia < x < ib] + [ib]
     out = []
     for a_, b_ in zip(cuts_, cuts_[1:]):
-        if b_ - a_ >= 2: out.append(rdp_iter(track[a_:b_], 0.0002))
+        if b_ - a_ < 2: continue
+        pts = track[a_:b_]
+        # travessia longa sem estrada (Ushuaia -> Cerro Sombrero, 400 km): no mapa, uma linha reta
+        # de centenas de km atravessa a ilha e o Estreito. Quebrar em pedaços de ~140 km, com
+        # sobreposição de 1 ponto para o traço não ficar com buracos.
+        span = cum[min(b_, len(cum) - 1) - 1] - cum[a_] if b_ - 1 < len(cum) else 0
+        if span > 150:
+            step = max(3, int(len(pts) / max(2, span / 140)))
+            for k in range(0, len(pts), step):
+                sg = rdp_iter(pts[k:k + step + 1], 0.0006)
+                if len(sg) >= 2: out.append(sg)
+        else:
+            out.append(rdp_iter(pts, 0.0002))
     return out
 def gpx_text(title, segs, wpts, lats):
     opc = {x['nome'] for x in stops if x.get('opcional')}

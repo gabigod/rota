@@ -370,7 +370,7 @@ function chipEpoca(s) {
 }
 function duracao(days) {
   const months = Math.round(days / 30.44), y = Math.floor(months / 12), mo = months % 12;
-  return (y ? y + (y > 1 ? ' anos' : ' ano') : '') + (y && mo ? ' e ' : '') + (mo ? mo + (mo > 1 ? ' meses' : ' mês') : '');
+  return ((y ? y + (y > 1 ? ' anos' : ' ano') : '') + (y && mo ? ' e ' : '') + (mo ? mo + (mo > 1 ? ' meses' : ' mês') : '')) || 'menos de 1 mês';
 }
 
 /* ---------- header ---------- */
@@ -717,7 +717,7 @@ const gmaps = s => `https://www.google.com/maps/search/?api=1&query=${s.lat},${s
 const gdir = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=bicycling`;
 const numOf = Object.fromEntries(onroute.map((s, i) => [s.id, i + 1]));
 const prevOf = s => s.lateral ? byId[s.de] : onroute[onroute.indexOf(s) - 1];
-const aguaTxt = e => e.rios ? '2–3 L + filtro (riachos)' : e.agua > 10 ? '10 L + filtro' : fmt1(e.agua).replace(',0', '') + ' L';
+const aguaTxt = e => e.rios ? (e.agua > 4 ? fmt1(e.agua).replace(',0', '') + ' L + filtro (riachos e córregos)' : '2–3 L + filtro (riachos)') : e.agua > 10 ? '10 L + filtro' : fmt1(e.agua).replace(',0', '') + ' L';
 function dayPlan(e) {
   if (!e || e.barco || !e.km) return '';
   const n = Math.max(1, Math.ceil((e.km + (e.subida || 0) / 100) / cfg.pace - 0.1));
@@ -758,7 +758,7 @@ function renderList() {
     let card = '';
     if (open) {
       const ce = etapaPara[s.id];
-      const caminho = ce && ce.cidades ? `<p class="caminho"><b>No caminho até aqui</b> (${fmt1(ce.km)} km): ${ce.cidades.length ? ce.cidades.map(c => `${c[0]} <span class="num">km ${c[1]}</span>`).join(' · ') : 'nenhuma cidade no mapa'}. Maior trecho sem cidade: <b>${ce.gap} km</b>, ${ce.rios ? 'mas há riachos de degelo o tempo todo: leve <b>2–3 L e o filtro</b> e reabasteça no caminho' : `leve <b>${aguaTxt(ce)}</b> de água${ce.pernoite ? ' e prepare-se para acampar no meio' : ''}`}.</p>` : '';
+      const caminho = ce && ce.cidades ? `<p class="caminho"><b>No caminho até aqui</b> (${fmt1(ce.km)} km): ${ce.cidades.length ? ce.cidades.map(c => `${c[0]} <span class="num">km ${c[1]}</span>`).join(' · ') : 'nenhuma cidade no mapa'}. Maior trecho sem cidade: <b>${ce.gap} km</b>, ${ce.rios && ce.agua <= 4 ? 'mas há riachos de degelo o tempo todo: leve <b>2–3 L e o filtro</b> e reabasteça no caminho' : `leve <b>${aguaTxt(ce)}</b> de água${ce.rios ? ' e o filtro (os riachos nem sempre dão para beber direto)' : ''}${ce.pernoite ? ' e prepare-se para acampar no meio' : ''}`}.</p>` : '';
       const pv = prevOf(s);
       const ep = epocaOf(s);
       card = `<div class="card">
@@ -783,7 +783,7 @@ function renderList() {
   }).join('') + (scope === 'NE' && !query ? `
     <div class="next"><div class="ttl">Rota completa</div>
       A volta fecha em <b>Tanque Novo</b>. Se quiser mudar algum trecho, é só pedir que eu redesenho essa parte.</div>` : '') + `
-    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem cidade, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. Só cidades e vilas conhecidas entram na conta; postos de gasolina, fazendas e povoados pequenos não, então na prática costuma ter mais apoio. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
+    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem cidade, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. Só cidades e vilas conhecidas entram na conta; postos de gasolina, fazendas e povoados pequenos não, então na prática costuma ter mais apoio. Nas dicas que citam o mês em que você passa (baleias, pinguins, Carnaval), o mês é o do cronograma deste app. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
 }
 list.addEventListener('click', ev => {
   const d = ev.target.closest('[data-done]');
