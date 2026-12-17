@@ -3,9 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<style>html,body{margin:0}*{-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}</style>
-<script type="module" src="/src/native.js"></script>
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<script>
+// Tema antes de qualquer CSS: padrão Preto AMOLED, sem flash claro na abertura.
+// Respeita a escolha salva em Mais › Tema (auto/claro/escuro).
+try {
+  var t = localStorage.getItem('tema-v1');
+  var escuro = t === 'escuro' || (t !== 'claro' && t !== 'auto') ||
+    (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (t === 'claro') document.documentElement.dataset.theme = 'light';
+  else if (t !== 'auto') document.documentElement.dataset.theme = 'dark';
+  document.documentElement.style.background = escuro ? '#000' : '#E7ECE4';
+  document.querySelector('meta[name="theme-color"]').content = escuro ? '#000000' : '#E7ECE4';
+  document.querySelector('meta[name="color-scheme"]').content = escuro ? 'dark' : 'light';
+} catch (e) { document.documentElement.dataset.theme = 'dark'; }
+</script>
+<style>html{background:#000}html,body{margin:0}*{-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}</style>
+<title>Rotas de Bike — rota e diário da volta pela América do Sul</title>
+<script type="module" src="/src/main.js"></script>
 </head>
 <body>
 <!--APP-->
