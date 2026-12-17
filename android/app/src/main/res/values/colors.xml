@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Preto AMOLED: fundo preto puro, acento magenta do app -->
+    <color name="colorPrimary">#FF5FA2</color>
+    <color name="colorPrimaryDark">#000000</color>
+    <color name="colorAccent">#FF5FA2</color>
+    <color name="fundo_amoled">#000000</color>
+</resources>
