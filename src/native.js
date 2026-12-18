@@ -1,15 +1,13 @@
-// Fontes do app (vão dentro do APK, funcionam sem internet)
-import '@fontsource-variable/bricolage-grotesque/opsz.css';
-import '@fontsource-variable/figtree';
-import '@fontsource-variable/jetbrains-mono';
-
-// Ponte com o Android (Capacitor). No navegador nada daqui roda.
-import { Capacitor } from '@capacitor/core';
+// Ponte com o Android (Capacitor). No navegador comum cai para o download normal.
+import { Capacitor, SystemBars } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
-if (Capacitor.isNativePlatform()) {
+export const nativo = Capacitor.isNativePlatform();
+
+export function iniciarNativo() {
+  if (!nativo) return;
   document.documentElement.classList.add('nativo');
 
   // GPX: grava o arquivo no cache do app e abre o menu de compartilhar do Android
@@ -20,11 +18,38 @@ if (Capacitor.isNativePlatform()) {
   };
   window.dispatchEvent(new CustomEvent('rotas:nativo', { detail: { salvarGPX } }));
 
-  // Botão voltar: fecha a parada aberta, limpa a busca, volta pra aba Paradas
-  // e pra rota inteira; só então minimiza o app.
+  // Botão voltar: quem decide é o app unificado (sheet, seção, parada, escopo);
+  // só minimiza quando não há mais nada para fechar/voltar.
   App.addListener('backButton', () => {
-    const r = window.__rotas;
-    if (r && r.voltar()) return;
+    const app = window.__app;
+    if (app && app.voltar()) return;
     App.minimizeApp();
   });
+}
+
+// Abre o menu de compartilhar do Android (Drive, WhatsApp, e-mail…) ou baixa no navegador.
+// Devolve true se o arquivo saiu; false se a pessoa cancelou.
+export async function salvarArquivo(nome, texto, mime = 'application/json') {
+  if (nativo) {
+    try {
+      const r = await Filesystem.writeFile({ path: nome, data: texto, directory: Directory.Cache, encoding: Encoding.UTF8 });
+      await Share.share({ title: nome, dialogTitle: 'Salvar ou enviar', files: [r.uri] });
+      return true;
+    } catch (e) {
+      if (/cancel/i.test(String(e?.message || e))) return false;
+      throw e;
+    }
+  }
+  const url = URL.createObjectURL(new Blob([texto], { type: mime }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: nome });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+
+// Barras do sistema (status/navegação): ícones claros no Preto AMOLED,
+// escuros no tema claro. No navegador comum não faz nada.
+export function aplicarBarrasSistema(escuro) {
+  if (!nativo) return;
+  SystemBars.setStyle({ style: escuro ? 'DARK' : 'LIGHT' }).catch(() => { /* mantém o padrão do config */ });
 }

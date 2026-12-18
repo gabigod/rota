@@ -4,11 +4,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
-/* Layout: mapa vetorial grande + caderno com abas (paradas, cronograma, números) ao lado; perfil de altitude embaixo do mapa */
+/* Tema padrão: preto AMOLED (fundo #000, cards #0A0A0A/#111); o claro continua no seletor (Mais › Tema).
+   Layout: mapa vetorial grande + caderno com abas (paradas, cronograma, números) ao lado; perfil de altitude embaixo do mapa */
 :root{
   --bg:#E7ECE4; --panel:#F8F9F5; --ink:#15211C; --muted:#5A6A61; --line:#CBD4C9;
   --route:#C21F6B; --route-soft:#C21F6B22; --bar:#C21F6B; --side:#22788A; --sea:#CADCDF; --land:#DCE2D4; --land-ba:#F3F1E1; --land-stroke:#B9C3B3;
-  --chip:#E1E8DD; --good:#2E7D4F; --halo:#F8F9F5; --warn:#A35F00;
+  --chip:#E1E8DD; --good:#2E7D4F; --halo:#F8F9F5; --warn:#A35F00; --bad:#B3261E;
+  --card:#E7ECE4; --field:#F8F9F5; --pill:#F8F9F5; --pill-ink:#15211C; --inv:#15211C; --inv-ink:#F8F9F5;
+  --toast:#15211C; --toast-ink:#F8F9F5; --on-route:#fff; color-scheme:light;
+  --fase1:#E8833A; --fase2:#3E9B4F; --fase3:#8E5EA2; --fase4:#C21F6B; --fase5:#22788A; --fase6:#2F6FB2; --fase7:#B7791F;
+  --c1:#C21F6B33; --c2:#C21F6B66; --c3:#C21F6BA6; --c4:#C21F6B;
   --sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)); --sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
   --sal:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px)); --sar:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px));
   --f-display:"Bricolage Grotesque", "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
@@ -16,13 +21,21 @@
   --f-mono:"JetBrains Mono", "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0E1613; --panel:#151F1B; --ink:#E5ECE6; --muted:#93A399; --line:#2A3832;
-  --route:#FF5FA2; --route-soft:#FF5FA226; --bar:#E84A8A; --side:#5CC3D6; --sea:#0B1A1E; --land:#1A2520; --land-ba:#24312A; --land-stroke:#33433B;
-  --chip:#1F2B26; --good:#6CCB90; --halo:#151F1B; --warn:#F0B44C; color-scheme:dark}}
+  --bg:#000; --panel:#0A0A0A; --ink:#F5F5F5; --muted:#A8A8A8; --line:#262626;
+  --route:#FF5FA2; --route-soft:#FF5FA22E; --bar:#FF4D94; --side:#5CC3D6; --sea:#000; --land:#0D0D0D; --land-ba:#171717; --land-stroke:#383838;
+  --chip:#1A1A1A; --good:#6CCB90; --halo:#000; --warn:#FFB84D; --bad:#FF8A80;
+  --card:#111; --field:#111; --pill:#262626; --pill-ink:#F5F5F5; --inv:#262626; --inv-ink:#F5F5F5;
+  --toast:#1F1F1F; --toast-ink:#F5F5F5; --on-route:#000;
+  --fase1:#FF9E4F; --fase2:#4ADE80; --fase3:#C084FC; --fase4:#FF5FA2; --fase5:#2DD4BF; --fase6:#60A5FA; --fase7:#FBBF24;
+  --c1:#FF5FA233; --c2:#FF5FA266; --c3:#FF5FA2A6; --c4:#FF5FA2; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0E1613; --panel:#151F1B; --ink:#E5ECE6; --muted:#93A399; --line:#2A3832;
-  --route:#FF5FA2; --route-soft:#FF5FA226; --bar:#E84A8A; --side:#5CC3D6; --sea:#0B1A1E; --land:#1A2520; --land-ba:#24312A; --land-stroke:#33433B;
-  --chip:#1F2B26; --good:#6CCB90; --halo:#151F1B; --warn:#F0B44C; color-scheme:dark}
+  --bg:#000; --panel:#0A0A0A; --ink:#F5F5F5; --muted:#A8A8A8; --line:#262626;
+  --route:#FF5FA2; --route-soft:#FF5FA22E; --bar:#FF4D94; --side:#5CC3D6; --sea:#000; --land:#0D0D0D; --land-ba:#171717; --land-stroke:#383838;
+  --chip:#1A1A1A; --good:#6CCB90; --halo:#000; --warn:#FFB84D; --bad:#FF8A80;
+  --card:#111; --field:#111; --pill:#262626; --pill-ink:#F5F5F5; --inv:#262626; --inv-ink:#F5F5F5;
+  --toast:#1F1F1F; --toast-ink:#F5F5F5; --on-route:#000;
+  --fase1:#FF9E4F; --fase2:#4ADE80; --fase3:#C084FC; --fase4:#FF5FA2; --fase5:#2DD4BF; --fase6:#60A5FA; --fase7:#FBBF24;
+  --c1:#FF5FA233; --c2:#FF5FA266; --c3:#FF5FA2A6; --c4:#FF5FA2; color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
 *{box-sizing:border-box}
@@ -55,13 +68,13 @@ h1 span{color:var(--route)}
 .leaflet-control-attribution a{color:var(--muted)}
 .lbox{position:absolute;left:10px;top:10px;z-index:1000;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 66px)}
 .lbox button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
-.lbox button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.lbox button[aria-pressed="true"]{background:var(--inv);color:var(--inv-ink);border-color:var(--route)}
 .zbox,.legend{z-index:1000}
 .ufbar{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
 .ufbar button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;display:flex;gap:6px;align-items:baseline}
 .ufbar button small{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
-.ufbar button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.ufbar button[aria-pressed="true"] small{color:var(--panel);opacity:.75}
+.ufbar button[aria-pressed="true"]{background:var(--inv);color:var(--inv-ink);border-color:var(--route)}
+.ufbar button[aria-pressed="true"] small{color:var(--inv-ink);opacity:.75}
 .zbox{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .zbtn{width:34px;height:34px;padding:0;font-size:18px;line-height:1;border:1px solid var(--line);background:var(--panel);border-radius:999px;cursor:pointer}
 .legend{position:absolute;left:10px;bottom:10px;right:56px;width:max-content;max-width:calc(100% - 66px);flex-wrap:wrap;display:flex;gap:4px 12px;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
@@ -87,9 +100,9 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
 .ahd{padding:12px 16px 10px;border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:4px;background:var(--chip);border-radius:999px;padding:3px}
 .tabs button{flex:1;border:1px solid transparent;background:none;border-radius:999px;padding:5px 10px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.tabs button[aria-selected="true"]{background:var(--pill);color:var(--pill-ink);border-color:var(--line)}
 .tools{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
-.search{flex:1;min-width:140px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px}
+.search{flex:1;min-width:140px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
 .acount,.dlmsg{flex-basis:100%;font-size:12px;color:var(--muted)}
 .list{overflow-y:auto;padding:6px 0 18px;min-height:0;flex:1}
@@ -130,14 +143,14 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
 .leg span.txt{white-space:normal}
 .agua{color:var(--side);font-weight:600}
 .agua.alto{color:var(--warn)}
-.card{margin:0 0 12px;padding:12px 14px;background:var(--bg);border-radius:10px;font-size:14px}
+.card{margin:0 0 12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:14px}
 .card p{margin:0 0 8px}
 .card ul{margin:0 0 8px;padding-left:18px}
 .card li{margin:2px 0}
 .card .dica{border-left:3px solid var(--route);padding:4px 0 4px 10px;color:var(--ink);margin:6px 0 10px}
 .card .acts{display:flex;flex-wrap:wrap;gap:8px}
 .card .acts a,.card .acts button{font-size:13px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;text-decoration:none;color:var(--ink);cursor:pointer}
-.card .acts button[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--panel)}
+.card .acts button[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--on-route)}
 .caminho{font-size:13px;color:var(--muted);margin:0 0 8px}
 .caminho b{color:var(--ink);font-weight:600}
 .plano{font-size:13px;margin:0 0 10px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
@@ -150,13 +163,13 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
 .foot{font-size:11.5px;color:var(--muted);padding:8px 16px 0}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
 .cfg label{display:flex;flex-direction:column;gap:4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.cfg input,.cfg select{text-transform:none;letter-spacing:0;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0;width:100%}
+.cfg input,.cfg select{text-transform:none;letter-spacing:0;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0;width:100%}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
-.tile{background:var(--bg);border-radius:10px;padding:9px 12px;min-width:0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
 .tile .l{font-size:12px;color:var(--muted)}
 .tile .v{font-size:20px;font-weight:600;line-height:1.25}
 .tile .s{font-size:12px;color:var(--muted)}
-.alerta{border-left:3px solid var(--warn);background:var(--bg);border-radius:0 10px 10px 0;padding:8px 12px;font-size:13px;margin:0 0 6px}
+.alerta{border-left:3px solid var(--warn);background:var(--card);border-radius:0 10px 10px 0;padding:8px 12px;font-size:13px;margin:0 0 6px}
 .alerta.ok{border-left-color:var(--good)}
 .alerta ul{margin:6px 0 0;padding-left:18px}
 .lk{background:none;border:0;padding:0;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
@@ -169,7 +182,7 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
 .axt{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
 .vlab{font-family:var(--f-mono);font-size:11px;fill:var(--ink)}
 .clab{font-size:12.5px;fill:var(--ink)}
-.tip{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.35;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px))}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--toast);color:var(--toast-ink);border:1px solid var(--line);font-size:12px;line-height:1.35;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px))}
 .tip b{font-size:13px}
 .mes{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:16px 0 2px;font-family:var(--f-display);font-weight:700;font-size:14px}
 .mes span{font-family:var(--f-mono);font-weight:400;font-size:11.5px;color:var(--muted);text-align:right}
@@ -184,7 +197,87 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
 .meter{height:8px;border-radius:999px;background:var(--chip);overflow:hidden;margin:6px 0 4px}
 .meter i{display:block;height:100%;background:var(--good);border-radius:999px}
 .cnote{font-size:12px;color:var(--muted);margin:16px 0 0}
+.dias-edit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.dias-edit .step{display:inline-flex;align-items:center;gap:2px}
+.dias-edit .step button{width:38px;height:38px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:18px;cursor:pointer}
+.dias-edit .step b{min-width:64px;text-align:center;font-family:var(--f-mono);font-size:13px}
+.dias-edit .padrao{color:var(--muted);font-size:12px}
+.dias-edit button.reset{border:0;background:none;color:var(--route);font-weight:600;cursor:pointer;padding:6px 2px}
+.folga{border:1px solid var(--line);border-left:4px solid var(--muted);background:var(--card);border-radius:10px;padding:12px 14px;margin:14px 0 4px;font-size:13.5px}
+.folga.verde{border-left-color:var(--good)} .folga.amarelo{border-left-color:var(--warn)} .folga.vermelho{border-left-color:var(--bad)}
+.folga h3{font-family:var(--f-display);font-size:15px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.folga .sinal{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}
+.folga.verde .sinal{background:var(--good)} .folga.amarelo .sinal{background:var(--warn)} .folga.vermelho .sinal{background:var(--bad)}
+.folga p{margin:0 0 8px} .folga .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.folga .num{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.folga .num .l{font-size:11px;color:var(--muted)} .folga .num .v{font-family:var(--f-mono);font-weight:600;font-size:15px}
+.folga .fonte{font-size:12px;color:var(--muted);margin:0}
+.mapa-aviso{position:absolute;left:10px;right:56px;bottom:52px;z-index:1000;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:520px}
+.mapa-aviso button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer;min-height:40px}
 .cnote a{color:var(--ink)}
+
+/* ---------- app unificado: navegação, seções, fases, bottom sheet ---------- */
+.nav{display:flex;gap:4px;background:var(--chip);border-radius:999px;padding:4px}
+.nav button{display:flex;align-items:center;gap:7px;border:1px solid transparent;background:none;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;min-height:44px}
+.nav button svg{width:19px;height:19px;flex:none}
+.nav button[aria-current="page"]{background:var(--pill);color:var(--pill-ink);border-color:var(--line)}
+aside .secao{display:flex;flex-direction:column;min-height:0;flex:1}
+aside .secao::placeholder{color:var(--muted);opacity:.85}
+input,select,textarea{accent-color:var(--route)}
+*{scrollbar-color:var(--line) transparent}
+[hidden]{display:none!important}
+#sec-hoje,#sec-diario,#sec-gastos,#sec-mais{overflow-y:auto;padding:14px 16px 24px}
+.dj-fab{position:absolute;right:18px;bottom:18px;width:56px;height:56px;border-radius:18px;border:0;background:var(--route);color:var(--on-route);font-size:30px;line-height:1;box-shadow:0 6px 18px #0004;cursor:pointer;z-index:5;display:none}
+body[data-secao="diario"] .dj-fab,body[data-secao="gastos"] .dj-fab{display:block}
+aside{position:relative}
+body:not([data-secao="rota"]) .ufbar{display:none}
+@media (min-width:901px){
+  header{align-items:center}
+  .crumbs{display:none}
+  h1{font-size:32px;margin:0}
+  .nav button{padding:7px 13px}
+  .stats{gap:6px 16px;margin-left:auto}
+  .stat .v{font-size:17px}
+}
+.fasechip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.tag.var{border:1px dashed var(--warn);color:var(--warn);background:none}
+.stop-art{border-radius:10px;overflow:hidden;margin:0 0 10px;line-height:0}
+.stop-art svg{width:100%;height:92px;display:block}
+.apoio{font-size:13px;margin:0 0 10px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.apoio b{font-weight:600}
+.apoio .cit{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 9px;margin:2px 3px 0 0;font-size:12px}
+.gpsdot{width:18px;height:18px;border-radius:50%;background:#4DA3FF;border:3px solid var(--panel);box-shadow:0 0 0 2px #4DA3FF,0 2px 8px #0006}
+.lbox select{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;font-size:13px;min-height:40px}
+.stop-sheet{position:fixed;left:0;right:0;bottom:calc(64px + var(--sab));z-index:60;background:var(--panel);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px #0003;padding:8px 18px 16px;display:none}
+.stop-sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 10px}
+.stop-sheet h2{font-family:var(--f-display);font-size:20px;margin:0 0 2px}
+.stop-sheet .meta{font-size:13px;color:var(--muted);margin:0 0 8px}
+.stop-sheet p.res{font-size:14px;margin:0 0 12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.stop-sheet .acts{display:flex;flex-wrap:wrap;gap:8px}
+.stop-sheet .acts button{flex:1;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600;cursor:pointer;padding:10px}
+.stop-sheet .acts button[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--on-route)}
+@media (max-width:900px){
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:50;border-radius:0;background:var(--panel);border-top:1px solid var(--line);padding:6px max(8px,var(--sar)) calc(var(--sab) + 6px) max(8px,var(--sal));justify-content:space-around}
+  .nav button{flex-direction:column;gap:2px;padding:6px 4px;font-size:11.5px;border-radius:12px;flex:1;min-height:52px}
+  .nav button[aria-current="page"]{background:var(--pill);color:var(--pill-ink);border-color:transparent}
+  body{padding-bottom:calc(64px + var(--sab))}
+  .app{padding-bottom:8px}
+  body[data-secao="diario"] .mapwrap,body[data-secao="gastos"] .mapwrap,body[data-secao="mais"] .mapwrap,
+  body[data-secao="diario"] .profile,body[data-secao="gastos"] .profile,body[data-secao="mais"] .profile,
+  body[data-secao="hoje"] .profile{display:none}
+  body[data-secao="diario"] .ufbar,body[data-secao="gastos"] .ufbar,body[data-secao="mais"] .ufbar,body[data-secao="hoje"] .ufbar,
+  body[data-secao="diario"] .stats,body[data-secao="gastos"] .stats,body[data-secao="mais"] .stats,body[data-secao="hoje"] .stats{display:none}
+  body[data-secao="hoje"] .mapwrap{height:42svh;min-height:280px}
+  .dj-fab{bottom:calc(76px + var(--sab));position:fixed;right:max(18px,var(--sar));z-index:55}
+  .stop-sheet.on{display:block}
+  .row{padding:14px 0 12px}
+  .tabs button{min-height:44px}
+  .btn,.search{min-height:44px}
+  .zbtn{width:42px;height:42px}
+  .lbox button{min-height:40px;padding:8px 12px}
+  .card .acts a,.card .acts button{min-height:44px;display:inline-flex;align-items:center}
+  .crow{min-height:44px}
+}
 @media (max-width:900px){
   html,body{height:auto}
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto}
@@ -207,6 +300,13 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
       <h1 id="h1">Volta pela <span>América do Sul</span></h1>
     </div>
     <div class="stats" id="stats"></div>
+    <nav class="nav" id="nav" aria-label="Seções do app">
+      <button data-secao="rota" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7 17.5C11 14 9 10 13 7.5" stroke-dasharray="3 3"/></svg>Rota</button>
+      <button data-secao="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>Hoje</button>
+      <button data-secao="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3.5h13A1.5 1.5 0 0 1 19.5 5v15.5h-13A1.5 1.5 0 0 1 5 19z"/><path d="M5 19a1.5 1.5 0 0 1 1.5-1.5h13"/><path d="M9 8h6M9 11.5h4"/></svg>Diário</button>
+      <button data-secao="gastos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Gastos</button>
+      <button data-secao="mais"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>Mais</button>
+    </nav>
     <div class="ufbar" id="ufbar" role="group" aria-label="Escolher estado ou país"></div>
   </header>
 
@@ -218,6 +318,7 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
       <button class="zbtn" id="zout" aria-label="Afastar">−</button>
       <button class="zbtn" id="zfit" aria-label="Enquadrar a rota" title="Enquadrar">⤢</button>
     </div>
+    <div class="mapa-aviso" id="mapa-aviso" hidden></div>
     <div class="legend"><span><i></i>Rota</span><span><i class="d"></i>Bate-volta</span><span id="lg-opc"><i class="o"></i>Desvio opcional</span><span><i class="b"></i>Barco</span><span id="lg-aprox"><i class="a"></i>Aproximado</span><span id="lg-prog" hidden><i class="f"></i>Já pedalado</span></div>
   </div>
 
@@ -226,7 +327,8 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
     <svg id="prof"></svg>
   </section>
 
-  <aside>
+  <aside id="aside">
+   <div class="secao" id="sec-rota">
     <div class="ahd">
       <div class="tabs" role="tablist" aria-label="Seções">
         <button role="tab" id="tab-paradas" data-tab="paradas" aria-selected="true" aria-controls="list">Paradas</button>
@@ -258,7 +360,23 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
       <div id="crono-body"></div>
     </div>
     <div class="panel" id="nums" role="tabpanel" aria-labelledby="tab-nums" hidden></div>
+   </div>
+   <section class="secao dj" id="sec-hoje" aria-label="Hoje na estrada" hidden></section>
+   <section class="secao dj" id="sec-diario" aria-label="Diário da viagem" hidden></section>
+   <section class="secao dj" id="sec-gastos" aria-label="Gastos" hidden></section>
+   <section class="secao dj" id="sec-mais" aria-label="Mais" hidden></section>
+   <button class="dj dj-fab" data-act="fab" aria-label="Adicionar">+</button>
   </aside>
+</div>
+
+<div class="stop-sheet" id="stop-sheet" role="dialog" aria-label="Parada selecionada"></div>
+
+<div id="dj-overlays" class="dj">
+  <div id="dj-sheet" class="dj-sheet-wrap" hidden><div class="dj-veu" data-act="fechar"></div><div class="dj-sheet" role="dialog" aria-modal="true"><div class="dj-grab"></div><div id="dj-sheet-body"></div></div></div>
+  <div id="dj-toast" class="dj-toast" role="status" aria-live="polite"></div>
+  <input type="file" id="dj-arq" multiple hidden>
+  <input type="file" id="dj-arq1" hidden>
+  <input type="file" id="dj-arqbk" hidden>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -278,6 +396,19 @@ const MAJOR = new Set(['tanque-novo', 'lencois', 'salvador', 'aracaju', 'maceio'
 const OV = new Set(['tanque-novo', 'salvador', 'recife', 'fortaleza', 'lencois-ma', 'mateiros', 'brasilia', 'cuiaba', 'santa-cruz', 'salar', 'san-pedro', 'mendoza', 'bariloche', 'chalten', 'ushuaia', 'buenos-aires', 'cataratas', 'rio', 'ouro-preto', 'la-paz', 'cusco', 'machu-picchu', 'arequipa', 'montevideo']);
 const COUNTRIES = new Set(['BO', 'PEX', 'CL', 'CL2', 'CL3', 'CL4', 'AR', 'AR2', 'AR3', 'AR4', 'AR5', 'UY', 'PY']);
 const paisOf = c => c.startsWith('AR') ? 'Argentina' : c.startsWith('CL') ? 'Chile' : c === 'PEX' ? 'Peru' : c === 'BO' ? 'Bolívia' : c === 'UY' ? 'Uruguai' : c === 'PY' ? 'Paraguai' : 'Brasil';
+/* Fases da volta: uma cor por fase, no mapa, na lista e nas ilustrações das paradas. */
+const FASES = [
+  {nome: 'Nordeste', cor: 'var(--fase1)', corClara: '#E8833A', ufs: ['BA', 'SE', 'AL', 'PE', 'PB', 'RN', 'CE', 'PI', 'MA', 'PI2', 'BA2']},
+  {nome: 'Interior e Pantanal', cor: 'var(--fase2)', corClara: '#3E9B4F', ufs: ['TO', 'GO', 'DF', 'GO2', 'MT']},
+  {nome: 'Andes do norte', cor: 'var(--fase3)', corClara: '#8E5EA2', ufs: ['BO', 'PEX']},
+  {nome: 'Atacama e Andes centrais', cor: 'var(--fase4)', corClara: '#C21F6B', ufs: ['CL', 'AR']},
+  {nome: 'Patagônia', cor: 'var(--fase5)', corClara: '#22788A', ufs: ['CL2', 'AR2', 'CL3', 'AR3', 'CL4']},
+  {nome: 'Volta atlântica', cor: 'var(--fase6)', corClara: '#2F6FB2', ufs: ['AR4', 'UY', 'AR5', 'PY']},
+  {nome: 'Sul e Sudeste', cor: 'var(--fase7)', corClara: '#B7791F', ufs: ['PR', 'SP', 'RJ', 'MG', 'BA3']},
+];
+const faseOf = uf => FASES.find(f => f.ufs.includes(uf)) || FASES[0];
+/* cor da fase resolvida p/ o Leaflet (canvas não entende var()) */
+const corFase = f => getComputedStyle(document.documentElement).getPropertyValue(f.cor.slice(4, -1)).trim() || f.corClara;
 const norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const maxBy = (arr, f) => arr.reduce((a, b) => (a == null || f(b) > f(a)) ? b : a, null);
 const etapaPara = Object.fromEntries(DATA.etapas.map(e => [e.para, e]));
@@ -295,21 +426,45 @@ const kmRange = () => scope === 'NE' ? [0, DATA.perfil.length - 1] : [ufBy[scope
 
 /* ---------- cronograma: configurações e cálculo ---------- */
 const CFG_KEY = 'cfg-viagem-v1';
-const cfg = {start: '2027-01-07', pace: 75, rest: 0.6, stay: 'main'};
-try { const sv = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (sv) { if (sv.start === '2027-01-04') sv.start = '2027-01-07'; Object.assign(cfg, sv); } } catch (e) {}
+/* Padrão de instalação nova: saída em 20/1/2027 a 60 km/dia. Quem já tinha o
+   app mantém a própria configuração (sem migração silenciosa); o padrão novo
+   pode ser adotado em Mais, com um toque. */
+const cfg = {start: '2027-01-20', pace: 60, rest: 0.6, stay: 'main'};
+try { const sv = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (sv) Object.assign(cfg, sv); } catch (e) {}
 cfg.rest = 0.6; if (!['main', 'all', 'none'].includes(cfg.stay)) cfg.stay = 'main';
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} };
+if (!cfg.paradas || typeof cfg.paradas !== 'object' || Array.isArray(cfg.paradas)) cfg.paradas = {};
+// Dias parados editados por parada (cfg.paradas[id]): mandam no cronograma e
+// vão no backup. Sem edição, vale o padrão de sempre. Desvios opcionais
+// ficam fora do cronograma, então não são editáveis aqui.
+const diasEditados = s => {
+  const v = cfg.paradas[s.id];
+  return Number.isFinite(v) && !s.opcional ? Math.max(0, Math.min(60, Math.round(v))) : null;
+};
 // Sem hotel não há por que ficar mais de 1 dia numa cidade: parada comum vale no máximo 1 dia.
 // Bate-voltas e passeios (lateral/opcional) seguem usando os dias sugeridos (60%).
-const restOf = s => {
+const restOfPadrao = s => {
   if (s.lateral || s.opcional) return Math.round((s.dias || 0) * cfg.rest);
   if (cfg.stay === 'none') return 0;
   return (s.dias || 0) >= (cfg.stay === 'all' ? 1 : 2) ? 1 : 0;
 };
-const latDays = s => Math.max(restOf(s), Math.ceil((s.km_extra || 0) / cfg.pace));
+const restOf = s => { const e = diasEditados(s); return e != null ? e : restOfPadrao(s); };
+const latDays = s => {
+  const e = diasEditados(s);
+  return e != null ? e : Math.max(restOfPadrao(s), Math.ceil((s.km_extra || 0) / cfg.pace));
+};
+function definirDiasParados(id, dias) {
+  const s = byId[id];
+  if (!s || s.opcional) return;
+  if (dias == null) delete cfg.paradas[id];
+  else cfg.paradas[id] = Math.max(0, Math.min(60, Math.round(dias)));
+  saveCfg(); computeSchedule(); renderHeader(); renderList();
+  if (tab === 'crono') renderCrono();
+  window.__diario?.render?.();
+}
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MESL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-function parseISO(t) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : Date.UTC(2027, 0, 7); }
+function parseISO(t) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : Date.UTC(2027, 0, 20); }
 let SCH = null;
 function computeSchedule() {
   const pace = cfg.pace;
@@ -326,7 +481,7 @@ function computeSchedule() {
     if (s.opcional) { at[s.id] = at[s.de] != null ? at[s.de] : day; continue; }
     if (s.lateral) {
       close();
-      const add = Math.max(r, Math.ceil((s.km_extra || 0) / pace));
+      const add = latDays(s);
       at[s.id] = day;
       if (s.km_extra && add) for (let k = 0; k < add; k++) kmDay[day + k] = (kmDay[day + k] || 0) + s.km_extra / add;
       day += add; rest += add;
@@ -413,6 +568,7 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1).toUpperC
 const LS_BASE = 'mapa-base-v2', LS_CYC = 'mapa-ciclo-v1';
 const isDark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
 const BASES = {
+  preto: {nome: 'Preto', layers: () => [{url: 'https://{s}.basemaps.cartocdn.com/dark_matter/{z}/{x}/{y}{r}.png', opt: {subdomains: 'abcd', maxNativeZoom: 20, maxZoom: 19, attribution: '© OpenStreetMap · © CARTO'}}]},
   ciclo: {nome: 'Bike completo', layers: () => [{url: 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', opt: {subdomains: 'abc', maxNativeZoom: 20, maxZoom: 19, attribution: '© OpenStreetMap · CyclOSM'}}]},
   osm: {nome: 'Estradas', layers: () => [{url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt: {maxNativeZoom: 19, maxZoom: 19, attribution: '© OpenStreetMap'}}]},
   mapa: {nome: 'Mapa', layers: () => isDark()
@@ -421,14 +577,15 @@ const BASES = {
     : [{url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opt: {maxZoom: 17, maxNativeZoom: 17, attribution: 'Esri, HERE, Garmin, OpenStreetMap'}}]},
   relevo: {nome: 'Relevo', layers: () => [{url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', opt: {subdomains: 'abc', maxZoom: 17, attribution: '© OpenStreetMap · OpenTopoMap'}}]},
   sat: {nome: 'Satélite', layers: () => [{url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opt: {maxNativeZoom: 17, maxZoom: 17, attribution: 'Esri, Maxar, Earthstar'}}]},
+  offline: {nome: 'Offline (baixado)'},
   off: {nome: 'Sem internet'}
 };
 let base = 'ciclo', cyc = false;
-try { base = localStorage.getItem(LS_BASE) || 'ciclo'; cyc = localStorage.getItem(LS_CYC) === '1'; } catch (e) {}
-if (!BASES[base]) base = 'ciclo';
+try { base = localStorage.getItem(LS_BASE) || (isDark() ? 'preto' : 'ciclo'); cyc = localStorage.getItem(LS_CYC) === '1'; } catch (e) {}
+if (!BASES[base]) base = isDark() ? 'preto' : 'ciclo';
 const mapEl = document.getElementById('map');
 let map = null, vec = null, baseLayer = null, cycLayer = null, polyS = null, polyP = null, stopG = null, townG = null, curMk = null;
-let rHalo, rLine, dHalo, dLine, aHalo, aLine, hiLine, latLines = [], boatLines = [];
+let rHalo, rLine, dHalo, dLine, aHalo, aLine, hiLine, latLines = [], boatLines = [], faseLines = [], gpsMk = null, gpsCir = null;
 const LS_PROG = 'prog-modo';
 let progMode = 'apagado';
 try { const pm = localStorage.getItem(LS_PROG); if (['apagado', 'escondido', 'normal'].includes(pm)) progMode = pm; } catch (e) {}
@@ -444,8 +601,10 @@ const rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const routeLL = DATA.linha.map(l => l.map(ll));
 const routeBounds = () => L.latLngBounds(routeLL.flat());
 
+let offlineTemPacotes = false;
+const semTiles = () => base === 'off' || (base === 'offline' && !offlineTemPacotes);
 function polyStyle(f) {
-  const c = colors(), off = base === 'off', sg = f.properties.sigla;
+  const c = colors(), off = semTiles(), sg = f.properties.sigla;
   if (!sg) return {color: c.stroke, weight: .8, opacity: off ? 1 : 0, fillColor: c.land, fillOpacity: off ? .7 : 0};
   const rota = ROUTE_UF.has(sg), cur = sg === scope;
   return {color: cur ? c.muted : c.stroke, weight: cur ? 2 : .8, opacity: off || cur ? 1 : .55,
@@ -490,15 +649,28 @@ function splitRoute(km) {
 function updateProgress() {
   if (!rLine) return;
   const km = lastDoneKm();
-  if (km < 1 || progMode === 'normal') { rHalo.setLatLngs(routeLL); rLine.setLatLngs(routeLL); dHalo.setLatLngs([]); dLine.setLatLngs([]); }
+  /* A linha da rota é desenhada por fase (faseLines, sempre inteira).
+     O trecho já pedalado entra por cima: apagado, escondido ou normal. */
+  rHalo.setLatLngs(routeLL); rLine.setLatLngs([]);
+  if (km < 1 || progMode === 'normal') { dHalo.setLatLngs([]); dLine.setLatLngs([]); }
   else {
-    const {done: d, rest} = splitRoute(km);
-    rHalo.setLatLngs(rest); rLine.setLatLngs(rest);
-    const faded = progMode === 'apagado' ? d : [];
-    dHalo.setLatLngs(faded); dLine.setLatLngs(faded);
+    const {done: d} = splitRoute(km);
+    if (progMode === 'apagado') { dHalo.setLatLngs([]); dLine.setLatLngs(d); dLine.setStyle({color: colors().muted, weight: 4.2, opacity: .55}); }
+    else { dHalo.setLatLngs(d); dHalo.setStyle({color: colors().halo, weight: 6, opacity: .92}); dLine.setLatLngs([]); }
   }
   const lg = document.getElementById('lg-prog'); if (lg) lg.hidden = !(km >= 1 && progMode === 'apagado');
   renderSwitch();
+}
+/* Trechos do perfil agrupados por fase (o perfil traz a UF de cada km). */
+function faseSegments() {
+  const segs = [];
+  let atual = null;
+  DATA.perfil.forEach((pt, i) => {
+    const fase = faseOf(pt[3]);
+    if (!atual || atual.fase !== fase) { atual = {fase, pts: []}; segs.push(atual); }
+    if (i % 2 === 0 || i === DATA.perfil.length - 1) atual.pts.push([pt[2], pt[1]]);
+  });
+  return segs;
 }
 const PROG_NOME = {apagado: 'Feito: apagado', escondido: 'Feito: escondido', normal: 'Feito: normal'};
 
@@ -509,24 +681,57 @@ function paintRoute() {
   aHalo.setStyle({color: c.halo}); aLine.setStyle({color: c.route});
   hiLine.setStyle({color: c.route});
   latLines.forEach(l => l.setStyle({color: c.side})); boatLines.forEach(l => l.setStyle({color: c.side}));
+  faseLines.forEach(l => l.setStyle({color: corFase(l._fase)}));
   townM.forEach(t => t.setStyle({color: c.halo, fillColor: c.muted}));
 }
+let baseAntesOfflineAuto = null;
 function setBase(k, keep) {
   base = k;
-  if (!keep) { try { localStorage.setItem(LS_BASE, k); } catch (e) {} }
+  if (!keep) { baseAntesOfflineAuto = null; try { localStorage.setItem(LS_BASE, k); } catch (e) {} }
   if (baseLayer) { map.removeLayer(baseLayer); baseLayer = null; }
-  if (k !== 'off') {
-    baseLayer = L.layerGroup(BASES[k].layers().map(l => L.tileLayer(l.url, Object.assign({keepBuffer: 3, updateWhenZooming: false, updateWhenIdle: true}, l.opt)))).addTo(map);
-    baseLayer.eachLayer(l => l.bringToBack());
+  const aviso = document.getElementById('mapa-aviso');
+  if (k === 'offline') {
+    // Tiles vetoriais baixados por fase (Mais › Mapas offline), lidos do
+    // aparelho pelo módulo do mapa offline. Sem pacote, cai no vetorial.
+    const camada = window.__mapaOffline?.criarCamada?.(L, isDark());
+    offlineTemPacotes = !!camada;
+    if (camada) { baseLayer = camada.addTo(map); baseLayer.eachLayer?.(l => l.bringToBack?.()); }
+    if (aviso) {
+      aviso.hidden = offlineTemPacotes;
+      if (!offlineTemPacotes) aviso.innerHTML = `<span>Nenhum mapa baixado ainda. Baixe as fases da rota para usar sem internet.</span><button data-ir-mapas="1">Baixar mapas</button>`;
+    }
+  } else {
+    offlineTemPacotes = false;
+    if (aviso) aviso.hidden = true;
+    if (k !== 'off') {
+      baseLayer = L.layerGroup(BASES[k].layers().map(l => L.tileLayer(l.url, Object.assign({keepBuffer: 3, updateWhenZooming: false, updateWhenIdle: true}, l.opt)))).addTo(map);
+      baseLayer.eachLayer(l => l.bringToBack());
+    }
   }
-  mapEl.classList.toggle('offline', k === 'off');
+  mapEl.classList.toggle('offline', semTiles());
   styleStates();
   [polyS, polyP].forEach(g => g && g.eachLayer(p => {
-    if (k === 'off') { const d = p.feature; p.bindTooltip(d.properties.sigla || d.properties.nome.toUpperCase(), {permanent: true, direction: 'center', className: 'slabel' + (d.properties.sigla ? '' : ' pais')}); }
+    if (semTiles()) { const d = p.feature; p.bindTooltip(d.properties.sigla || d.properties.nome.toUpperCase(), {permanent: true, direction: 'center', className: 'slabel' + (d.properties.sigla ? '' : ' pais')}); }
     else p.unbindTooltip();
   }));
   renderSwitch();
 }
+/* Sem internet, o mapa troca sozinho para os tiles baixados (se houver) e
+   volta ao mapa online quando a conexão retorna — a menos que você troque
+   o tipo de mapa na mão. */
+function autoOffline() {
+  if (!map || base === 'offline' || base === 'off') return;
+  if (!window.__mapaOffline?.temPacotes?.()) return;
+  baseAntesOfflineAuto = base;
+  setBase('offline', true);
+}
+addEventListener('offline', autoOffline);
+addEventListener('online', () => {
+  if (baseAntesOfflineAuto && base === 'offline') { const b = baseAntesOfflineAuto; baseAntesOfflineAuto = null; setBase(b, true); }
+});
+document.getElementById('mapa-aviso').addEventListener('click', ev => {
+  if (ev.target.closest('[data-ir-mapas]')) { window.__app?.mostrar('mais'); window.__diario?.irParaMapas?.(); }
+});
 function setCyc(on) {
   cyc = on;
   try { localStorage.setItem(LS_CYC, on ? '1' : '0'); } catch (e) {}
@@ -535,9 +740,17 @@ function setCyc(on) {
   renderSwitch();
 }
 function renderSwitch() {
+  const progBtn = lastDoneKm() >= 1 ? `<button data-prog="1" aria-pressed="${progMode !== 'normal'}" title="Como mostrar o trecho que você já pedalou (toque para mudar)">${PROG_NOME[progMode]}</button>` : '';
+  if (window.innerWidth <= 900) {
+    /* No celular, um seletor só em vez de seis botões ocupando o mapa. */
+    document.getElementById('lbox').innerHTML =
+      `<select id="base-sel" aria-label="Tipo de mapa">${Object.entries(BASES).map(([k, b]) => `<option value="${k}"${base === k ? ' selected' : ''}>${b.nome}</option>`).join('')}</select>`
+      + `<button data-cyc="1" aria-pressed="${cyc}" title="Mostra ciclovias e rotas de bike (precisa de internet)">Ciclovias</button>` + progBtn;
+    document.getElementById('base-sel').addEventListener('change', ev => setBase(ev.target.value));
+    return;
+  }
   document.getElementById('lbox').innerHTML = Object.entries(BASES).map(([k, b]) => `<button data-base="${k}" aria-pressed="${base === k}">${b.nome}</button>`).join('')
-    + `<button data-cyc="1" aria-pressed="${cyc}" title="Mostra ciclovias e rotas de bike (precisa de internet)">Ciclovias</button>`
-    + (lastDoneKm() >= 1 ? `<button data-prog="1" aria-pressed="${progMode !== 'normal'}" title="Como mostrar o trecho que você já pedalou (toque para mudar)">${PROG_NOME[progMode]}</button>` : '');
+    + `<button data-cyc="1" aria-pressed="${cyc}" title="Mostra ciclovias e rotas de bike (precisa de internet)">Ciclovias</button>` + progBtn;
 }
 document.getElementById('lbox').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
@@ -558,7 +771,8 @@ function layout() {
   polyP = L.geoJSON(DATA.paises, {renderer: vec, interactive: false, style: polyStyle}).addTo(map);
   polyS = L.geoJSON(DATA.estados, {renderer: vec, interactive: false, style: polyStyle}).addTo(map);
   rHalo = L.polyline(routeLL, Object.assign({weight: 7, opacity: .9}, o)).addTo(map);
-  rLine = L.polyline(routeLL, Object.assign({weight: 3.6}, o)).addTo(map);
+  rLine = L.polyline([], Object.assign({weight: 3.6}, o)).addTo(map);
+  faseLines = faseSegments().map(sg => { const l = L.polyline(sg.pts, Object.assign({weight: 3.6, color: corFase(sg.fase)}, o)).addTo(map); l._fase = sg.fase; return l; });
   dHalo = L.polyline([], Object.assign({weight: 5, opacity: .35}, o)).addTo(map);
   dLine = L.polyline([], Object.assign({weight: 2.6, opacity: .6}, o)).addTo(map);
   const apLL = DATA.linha_aprox.map(l => l.map(ll));
@@ -578,6 +792,7 @@ function layout() {
   paintRoute(); updateProgress();
   map.on('moveend', refreshLabels);
   setBase(base, true); setCyc(cyc);
+  if (!navigator.onLine) autoOffline();
   new ResizeObserver(() => map.invalidateSize()).observe(mapEl);
   const recolor = () => { C = null; paintRoute(); styleStates(); drawStops(); setBase(base, true); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
@@ -717,7 +932,8 @@ const gmaps = s => `https://www.google.com/maps/search/?api=1&query=${s.lat},${s
 const gdir = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=bicycling`;
 const numOf = Object.fromEntries(onroute.map((s, i) => [s.id, i + 1]));
 const prevOf = s => s.lateral ? byId[s.de] : onroute[onroute.indexOf(s) - 1];
-const aguaTxt = e => e.rios ? '2–3 L + filtro (riachos)' : e.agua > 10 ? '10 L + filtro' : fmt1(e.agua).replace(',0', '') + ' L';
+/* Água com o valor real dos dados, sem teto: trecho sem cidade de 300 km pede 24 L mesmo. */
+const aguaTxt = e => e.rios ? '2–3 L + filtro (riachos)' : fmt1(e.agua).replace(',0', '') + ' L';
 function dayPlan(e) {
   if (!e || e.barco || !e.km) return '';
   const n = Math.max(1, Math.ceil((e.km + (e.subida || 0) / 100) / cfg.pace - 0.1));
@@ -739,6 +955,42 @@ function dayPlan(e) {
   rows.push(`<li><span class="num">${fmt(e.km - prev)} km</span> → chegada</li>`);
   return `<div class="plano"><b>Plano dia a dia</b> · ${n} dias a ${cfg.pace} km/dia<ol>${rows.join('')}</ol></div>`;
 }
+/* Ilustração offline da parada: SVG gerado na hora, cor da fase, sem CDN.
+   O desenho muda com o tipo/paisagem citado no nome e na descrição. */
+function arteParada(s) {
+  const cor = faseOf(s.uf).cor;
+  const txt = norm(s.nome + ' ' + s.resumo);
+  const seed = [...s.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const solX = 40 + seed % 240, solY = 22 + seed % 14;
+  const mar = /praia|mar |lagoa|ilha|duna|farol|baia|oceano/.test(txt);
+  const montanha = /serra|chapada|vulcao|montanha|cerro|andes|altiplano|cordilheira|glaciar|neve/.test(txt) || (s.ele || 0) > 1800;
+  const deserto = /deserto|salar|atacama|salina/.test(txt);
+  let cena = '';
+  if (mar) cena = `<path d="M0 62 Q40 52 80 62 T160 62 T240 62 T320 62 V92 H0 Z" fill="${cor}" opacity=".55"/><path d="M0 74 Q40 66 80 74 T160 74 T240 74 T320 74 V92 H0 Z" fill="${cor}" opacity=".8"/>`;
+  else if (montanha) cena = `<path d="M0 92 L70 34 L120 68 L185 22 L245 64 L320 30 V92 Z" fill="${cor}" opacity=".65"/><path d="M168 36 L185 22 L202 36 L192 40 L185 34 L178 40 Z" fill="#fff" opacity=".9"/>`;
+  else if (deserto) cena = `<path d="M0 70 Q90 48 180 66 T320 60 V92 H0 Z" fill="${cor}" opacity=".5"/><path d="M0 82 Q110 66 320 78 V92 H0 Z" fill="${cor}" opacity=".75"/>`;
+  else cena = `<path d="M0 76 Q80 52 160 70 T320 64 V92 H0 Z" fill="${cor}" opacity=".55"/><circle cx="${30 + seed % 260}" cy="66" r="9" fill="${cor}"/><rect x="${27 + seed % 260}" y="66" width="5" height="16" fill="${cor}"/>`;
+  return `<div class="stop-art" aria-hidden="true"><svg viewBox="0 0 320 92" preserveAspectRatio="none"><rect width="320" height="92" fill="${cor}" opacity=".14"/><circle cx="${solX}" cy="${solY}" r="13" fill="${cor}" opacity=".85"/>${cena}</svg></div>`;
+}
+/* Apoio só onde há dado: cidades da etapa, maior trecho sem cidade e o que a
+   própria descrição cita (marcado como citado, para confirmar no local).
+   Nada de inventar camping/oficina/comida onde não há registro. */
+function apoioParada(s) {
+  const ce = etapaPara[s.id];
+  const citados = [];
+  const txt = norm(s.resumo + ' ' + s.dica + ' ' + s.fazer.join(' '));
+  for (const [re, nome] of [[/camping|acampar/, 'camping citado'], [/oficina|bike shop|bicicletaria/, 'oficina citada'],
+      [/mercado|supermercado/, 'mercado citado'], [/pousada|hostel|hotel/, 'hospedagem citada'],
+      [/restaurante|comida|almoco/, 'comida citada'], [/guia/, 'guia citado'], [/barco|catamara|ferry|balsa/, 'barco citado']]) {
+    if (re.test(txt)) citados.push(nome);
+  }
+  const partes = [];
+  if (ce && !ce.barco) partes.push(`Maior trecho sem cidade até aqui: <b>${ce.gap} km</b>${ce.agua != null ? ` · água: <b>${aguaTxt(ce)}</b>` : ''}`);
+  if (ce?.cidades?.length) partes.push(`Cidades no caminho: ${ce.cidades.map(c => c[0]).join(', ')}`);
+  if (!partes.length && !citados.length) return '';
+  return `<div class="apoio"><b>Apoio conhecido</b>${partes.length ? ' — ' + partes.join(' · ') : ''}` +
+    (citados.length ? `<br>${citados.map(c => `<span class="cit">${c}</span>`).join('')} <span style="color:var(--muted)">(citado na descrição; confirmar no local)</span>` : '') + `</div>`;
+}
 function renderList() {
   const sts = query ? stops.filter(s => norm(s.nome).includes(query)) : stops.filter(inScope);
   let lastUf = null;
@@ -746,26 +998,33 @@ function renderList() {
   list.innerHTML = sts.map((s, idx) => {
     const isLat = !!s.lateral;
     let hd = '';
-    if ((scope === 'NE' || query) && s.uf !== lastUf) { const u = ufBy[s.uf]; hd = `<div class="ufhd">${u.nome}<span>${fmt(u.km)} km</span></div>`; }
+    if ((scope === 'NE' || query) && s.uf !== lastUf) { const u = ufBy[s.uf]; const f = faseOf(s.uf); hd = `<div class="ufhd"><span style="text-transform:none;letter-spacing:0"><i class="fasechip" style="background:${f.cor}"></i>${u.nome} · ${f.nome}</span><span>${fmt(u.km)} km</span></div>`; }
     lastUf = s.uf;
     const e = etapaPara[s.id];
-    const leg = query ? '' : e && e.barco ? `<div class="leg"><span class="txt">${e.barco.texto || '⛴ barco'}</span><span>~<b>${fmt(e.barco.km)}</b> km</span>${e.barco.dias ? `<span>~<b>${e.barco.dias}</b> dias</span>` : ''}</div>` : e && !isLat ? `<div class="leg"><span><b>${fmt1(e.km)}</b> km</span><span>↑ <b>${fmt(Math.round(e.subida / 10) * 10)}</b> m</span><span>máx <b>${fmt(e.max)}</b> m</span>${e.agua != null ? `<span class="agua ${e.agua > 10 && !e.rios ? 'alto' : ''}" title="Água para o maior trecho sem cidade (${e.gap} km)">💧 ${aguaTxt(e)}</span>` : ''}</div>` : '';
+    const leg = query ? '' : e && e.barco ? `<div class="leg"><span class="txt">${e.barco.texto || '⛴ barco'}</span><span>~<b>${fmt(e.barco.km)}</b> km</span>${e.barco.dias ? `<span>~<b>${e.barco.dias}</b> dias</span>` : ''}</div>` : e && !isLat ? `<div class="leg"><span><b>${fmt1(e.km)}</b> km</span><span>↑ <b>${fmt(Math.round(e.subida / 10) * 10)}</b> m</span><span>máx <b>${fmt(e.max)}</b> m</span>${e.agua != null ? `<span class="agua ${e.agua > 8 && !e.rios ? 'alto' : ''}" title="Água para o maior trecho sem cidade (${e.gap} km), sem teto">💧 ${aguaTxt(e)}</span>` : ''}</div>` : '';
     const open = selected === s.id;
     const opc = !!s.opcional;
     const r = opc ? latDays(s) : restOf(s);
     const extra = isLat ? (s.km_extra ? `<span>${s.km_extra} km ida e volta</span>` : `<span>passeio sem bike</span>`) : (s.ele != null ? `<span>${fmt(s.ele)} m</span>` : '');
-    const meta = `<span class="tag ${isLat ? 'lat' : ''} ${s.tipo === 'Atenção' ? 'warn' : ''}">${s.tipo}</span>` + (opc ? `<span class="tag opc">Opcional</span>` : '') + `<span class="dt">≈ ${fD(SCH.at[s.id])}</span>` + (r ? (opc ? `<span>+${r} ${r > 1 ? 'dias' : 'dia'} se fizer</span>` : `<span>${r} ${r > 1 ? 'dias' : 'dia'} parado</span>`) : '') + extra + chipEpoca(s);
+    const meta = `<span class="tag ${isLat ? 'lat' : ''} ${s.tipo === 'Atenção' ? 'warn' : ''}">${s.tipo}</span>` + (opc ? `<span class="tag opc">${s.variante ? 'Variante opcional' : 'Opcional'}</span>` : '') + (s.barco ? `<span class="tag var">⛴ barco</span>` : '') + `<span class="dt">≈ ${fD(SCH.at[s.id])}</span>` + (r ? (opc ? `<span>+${r} ${r > 1 ? 'dias' : 'dia'} se fizer</span>` : `<span>${r} ${r > 1 ? 'dias' : 'dia'} parado</span>`) : '') + extra + chipEpoca(s);
     let card = '';
     if (open) {
       const ce = etapaPara[s.id];
       const caminho = ce && ce.cidades ? `<p class="caminho"><b>No caminho até aqui</b> (${fmt1(ce.km)} km): ${ce.cidades.length ? ce.cidades.map(c => `${c[0]} <span class="num">km ${c[1]}</span>`).join(' · ') : 'nenhuma cidade no mapa'}. Maior trecho sem cidade: <b>${ce.gap} km</b>, ${ce.rios ? 'mas há riachos de degelo o tempo todo: leve <b>2–3 L e o filtro</b> e reabasteça no caminho' : `leve <b>${aguaTxt(ce)}</b> de água${ce.pernoite ? ' e prepare-se para acampar no meio' : ''}`}.</p>` : '';
       const pv = prevOf(s);
       const ep = epocaOf(s);
+      const ed = diasEditados(s);
+      const diasAtual = isLat ? latDays(s) : restOf(s);
+      const diasPadrao = isLat ? Math.max(restOfPadrao(s), Math.ceil((s.km_extra || 0) / cfg.pace)) : restOfPadrao(s);
+      const stepper = opc ? '' : `<div class="dias-edit"><span><b>Dias parados aqui</b> no cronograma</span>
+        <span class="step"><button data-dias-menos="${s.id}" aria-label="Um dia a menos em ${s.nome}">−</button><b>${diasAtual} ${diasAtual === 1 ? 'dia' : 'dias'}</b><button data-dias-mais="${s.id}" aria-label="Um dia a mais em ${s.nome}">+</button></span>
+        <span class="padrao">${ed != null ? `editado por você · padrão: ${diasPadrao}` : 'padrão do cronograma'}</span>
+        ${ed != null ? `<button class="reset" data-dias-reset="${s.id}">voltar ao padrão</button>` : ''}</div>`;
       card = `<div class="card">
-        ${caminho}${dayPlan(ce)}<p>${s.resumo}</p>
+        ${arteParada(s)}${caminho}${dayPlan(ce)}${stepper}<p>${s.resumo}</p>${apoioParada(s)}
         <ul>${s.fazer.map(f => `<li>${f}</li>`).join('')}</ul>
         <div class="dica">${s.dica}</div>
-        ${opc ? `<p class="caminho"><b>Desvio opcional:</b> fica fora do cronograma e da conta de km. Se fizer, a viagem fica uns <b>${r} ${r > 1 ? 'dias' : 'dia'}</b> mais longa.</p>` : ''}
+        ${opc ? `<p class="caminho"><b>${s.variante ? 'Variante opcional' : 'Desvio opcional'}:</b> fica fora do cronograma e da conta de km.${s.barco ? ' <b>Tem barco no caminho</b> — confirme horários e se levam a bike.' : ''} Se fizer, a viagem fica uns <b>${r} ${r > 1 ? 'dias' : 'dia'}</b> mais longa.${s.coord_aprox ? ' Coordenada aproximada (entrada/acesso, não o atrativo em si).' : ''} A linha tracejada no mapa é só a direção do desvio, não o traçado da estrada.</p>` : ''}
         ${ep ? `<p class="caminho">${opc ? 'Passando por perto' : 'Chegada estimada'}: <b>${fD(SCH.at[s.id])}</b>. ${ep.t}.</p>` : ''}
         <div class="acts">
           <button data-done="${s.id}" aria-pressed="${done.has(s.id)}">${done.has(s.id) ? 'Visitado ✓' : 'Marcar como visitado'}</button>
@@ -775,7 +1034,7 @@ function renderList() {
     }
     const cls = ['item', s.tipo === 'Atenção' ? 'warn' : '', isLat ? 'lat' : '', opc ? 'opc' : '', BIG.has(s.tipo) ? 'big' : '', done.has(s.id) ? 'done' : '', idx === sts.length - 1 ? 'last' : ''].join(' ');
     return `${hd}${leg}<div class="${cls}" id="it-${s.id}">
-      <span class="dot" aria-hidden="true">${isLat ? '' : numOf[s.id]}</span>
+      <span class="dot" aria-hidden="true" style="border-color:${done.has(s.id) ? 'var(--good)' : faseOf(s.uf).cor};${BIG.has(s.tipo) && !isLat ? `background:${done.has(s.id) ? 'var(--good)' : faseOf(s.uf).cor};color:var(--on-route)` : `color:${faseOf(s.uf).cor}`}">${isLat ? '' : numOf[s.id]}</span>
       <button class="row" data-id="${s.id}" aria-expanded="${open}">
         <span class="t"><span class="n">${s.nome}</span><span class="m">${meta}</span></span>
         <span class="km">${isLat ? '↳' : 'km ' + fmt(s.km)}</span>
@@ -783,9 +1042,17 @@ function renderList() {
   }).join('') + (scope === 'NE' && !query ? `
     <div class="next"><div class="ttl">Rota completa</div>
       A volta fecha em <b>Tanque Novo</b>. Se quiser mudar algum trecho, é só pedir que eu redesenho essa parte.</div>` : '') + `
-    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem cidade, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. Só cidades e vilas conhecidas entram na conta; postos de gasolina, fazendas e povoados pequenos não, então na prática costuma ter mais apoio. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
+    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem cidade, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. O valor mostrado é o real, sem teto: trecho de 300 km sem cidade pede uns 24 L — leve em garrafas e bolsas, ou divida o trecho. Só cidades e vilas conhecidas entram na conta; postos de gasolina, fazendas e povoados pequenos não, então na prática costuma ter mais apoio. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
 }
 list.addEventListener('click', ev => {
+  const dm = ev.target.closest('[data-dias-menos],[data-dias-mais],[data-dias-reset]');
+  if (dm) {
+    const id = dm.dataset.diasMenos || dm.dataset.diasMais || dm.dataset.diasReset;
+    const s = byId[id];
+    if (dm.dataset.diasReset) definirDiasParados(id, null);
+    else definirDiasParados(id, (s.lateral ? latDays(s) : restOf(s)) + (dm.dataset.diasMais ? 1 : -1));
+    return;
+  }
   const d = ev.target.closest('[data-done]');
   if (d) { const id = d.dataset.done; done.has(id) ? done.delete(id) : done.add(id); saveDone(); renderList(); drawStops(); updateProgress(); return; }
   const r = ev.target.closest('.row');
@@ -794,6 +1061,7 @@ list.addEventListener('click', ev => {
 function select(id, focusMap) {
   selected = id;
   renderList(); drawStops(); drawLeg(); drawProfile();
+  mostrarStopSheet(id);
   if (!id) return;
   const el = document.getElementById('it-' + id);
   if (el && window.innerWidth > 900) el.scrollIntoView({block: 'nearest', behavior: rm() ? 'auto' : 'smooth'});
@@ -803,6 +1071,38 @@ function select(id, focusMap) {
     frame(boundsOf(ids));
   }
 }
+/* No celular, tocar numa parada no mapa abre este cartão (bottom sheet):
+   resumo, visitado e atalho para o cartão completo na lista. */
+function mostrarStopSheet(id) {
+  const sheet = document.getElementById('stop-sheet');
+  const s = id && byId[id];
+  if (!s || window.innerWidth > 900) { sheet.classList.remove('on'); sheet.innerHTML = ''; return; }
+  const e = etapaPara[s.id];
+  sheet.innerHTML = `<div class="grab"></div>
+    <h2>${s.nome}</h2>
+    <p class="meta"><i class="fasechip" style="background:${faseOf(s.uf).cor}"></i>${s.lateral ? (s.variante ? 'Variante opcional' : s.opcional ? 'Desvio opcional' : 'Extra') + (s.km_extra ? ` · ${s.km_extra} km extras` : '') : 'km ' + fmt(s.km) + ' da rota'} · ${s.tipo}${e && e.agua != null ? ` · 💧 ${aguaTxt(e)} até aqui` : ''} · ≈ ${fD(SCH.at[s.id])}</p>
+    <p class="res">${s.resumo}</p>
+    <div class="acts">
+      <button data-sheet-done="${s.id}" aria-pressed="${done.has(s.id)}">${done.has(s.id) ? 'Visitado ✓' : 'Marcar visitado'}</button>
+      <button data-sheet-ver="${s.id}">Ver na lista</button>
+      <button data-sheet-fechar="1" aria-label="Fechar">Fechar</button>
+    </div>`;
+  sheet.classList.add('on');
+}
+document.getElementById('stop-sheet').addEventListener('click', ev => {
+  const d = ev.target.closest('[data-sheet-done]');
+  if (d) { const id = d.dataset.sheetDone; done.has(id) ? done.delete(id) : done.add(id); saveDone(); renderList(); drawStops(); updateProgress(); mostrarStopSheet(id); return; }
+  const v = ev.target.closest('[data-sheet-ver]');
+  if (v) {
+    document.getElementById('stop-sheet').classList.remove('on');
+    if (window.__app) window.__app.mostrar('rota');
+    setTab('paradas');
+    const el = document.getElementById('it-' + v.dataset.sheetVer);
+    if (el) el.scrollIntoView({block: 'center', behavior: rm() ? 'auto' : 'smooth'});
+    return;
+  }
+  if (ev.target.closest('[data-sheet-fechar]')) select(null);
+});
 const qIn = document.getElementById('q');
 qIn.addEventListener('input', () => { query = norm(qIn.value.trim()); renderList(); list.scrollTop = 0; });
 
@@ -856,8 +1156,8 @@ paceSel.innerHTML = Array.from({length: 11}, (_, i) => 50 + i * 5).map(v => `<op
 const inStart = document.getElementById('cfg-start'), inRest = document.getElementById('cfg-rest');
 function syncCfgInputs() { inStart.value = cfg.start; paceSel.value = String(cfg.pace); inRest.value = cfg.stay; }
 [inStart, paceSel, inRest].forEach(el => el.addEventListener('change', () => {
-  cfg.start = /^\d{4}-\d{2}-\d{2}$/.test(inStart.value) ? inStart.value : '2027-01-07';
-  cfg.pace = +paceSel.value || 75; cfg.stay = inRest.value || 'main';
+  cfg.start = /^\d{4}-\d{2}-\d{2}$/.test(inStart.value) ? inStart.value : '2027-01-20';
+  cfg.pace = +paceSel.value || 60; cfg.stay = inRest.value || 'main';
   saveCfg(); computeSchedule(); renderHeader(); renderList(); renderCrono();
 }));
 function renderCrono() {
@@ -872,6 +1172,11 @@ function renderCrono() {
     ['Parado e passeios', fmt(SCH.rest) + ' dias', SCH.boat ? '+ ' + SCH.boat + ' de barco' : 'inclui os bate-voltas'],
   ];
   let h = `<div class="tiles">${tiles.map(t => `<div class="tile"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('')}</div>`;
+  h += `<div id="folga-crono"></div>`;
+  const editadas = Object.entries(cfg.paradas).filter(([id]) => byId[id] && !byId[id].opcional);
+  if (editadas.length) {
+    h += `<div class="alerta ok"><b>Dias parados editados por você:</b> ${editadas.map(([id, d]) => `${byId[id].nome} (${d} ${d === 1 ? 'dia' : 'dias'})`).join(' · ')}. <button class="lk" data-dias-reset-todas="1">voltar tudo ao padrão</button></div>`;
+  }
   h += `<div class="alerta ${bad.length ? '' : 'ok'}">${bad.length ? '⚠' : '✓'} <b>${eps.length - bad.length} de ${eps.length}</b> lugares que dependem da estação caem na época boa.` +
     (bad.length ? `<ul>${bad.map(x => `<li><button class="lk" data-go="${x.s.id}">${x.s.nome}</button>: chega em ${fM(SCH.at[x.s.id])}. ${x.ep.t}.</li>`).join('')}</ul>` : '') + `</div>`;
   h += `<div class="h3">Km pedalados por mês</div><div class="chartbox"><svg id="kmmes" role="img" aria-label="Km pedalados por mês"></svg><div class="tip" id="tip1" hidden></div></div>`;
@@ -887,11 +1192,19 @@ function renderCrono() {
     }
     h += `<button class="crow ${BIG.has(s.tipo) ? 'k' : ''}" data-go="${s.id}"><span class="cd">${fDs(SCH.at[s.id])}</span><span class="cn">${s.lateral ? '↳ ' : ''}${s.nome}${s.opcional ? ' <small>(opcional)</small>' : chipEpoca(s)}</span></button>`;
   }
-  h += `<p class="cnote">Como calculo: ${cfg.pace} km por dia no plano, e cada 1.000 m de subida conta como 10 km a mais. Como você não dorme em hotel, cada cidade tem no máximo 1 dia parado (por padrão só nas paradas principais); os bate-voltas e passeios usam os dias sugeridos ou o tempo de pedalar ida e volta, e os desvios opcionais não entram. As travessias de barco somam os dias da travessia. É uma estimativa para planejar: muda o ritmo e os descansos para ver o efeito nas épocas.</p>`;
+  h += `<p class="cnote">Como calculo: ${cfg.pace} km por dia no plano, e cada 1.000 m de subida conta como 10 km a mais. Por padrão, cada cidade tem no máximo 1 dia parado (só nas paradas principais); os bate-voltas e passeios usam os dias sugeridos ou o tempo de pedalar ida e volta, e os desvios opcionais não entram. Você pode editar os dias parados de qualquer parada no cartão dela, na aba Paradas — as datas e as épocas recalculam na hora. As travessias de barco somam os dias da travessia.</p>`;
   body.innerHTML = h;
   drawKmMes();
+  window.__diario?.preencherFolga?.();
 }
-document.getElementById('crono').addEventListener('click', ev => { const b = ev.target.closest('[data-go]'); if (b) goTo(b.dataset.go); });
+document.getElementById('crono').addEventListener('click', ev => {
+  if (ev.target.closest('[data-dias-reset-todas]')) {
+    cfg.paradas = {}; saveCfg(); computeSchedule(); renderHeader(); renderList(); renderCrono();
+    window.__diario?.render?.();
+    return;
+  }
+  const b = ev.target.closest('[data-go]'); if (b) goTo(b.dataset.go);
+});
 function drawKmMes() {
   const el = document.getElementById('kmmes'); if (!el) return;
   const tip = document.getElementById('tip1');
@@ -964,7 +1277,7 @@ function renderNums() {
     ['Travessias de barco', '~' + fmt(bk) + ' km', DATA.etapas.filter(e => e.barco).length + ' travessias curtas'],
   ];
   h += recs.map(r => `<div class="rec"><span>${r[0]}</span><span class="rv">${r[1]}</span><span class="rw">${r[2]}</span></div>`).join('');
-  h += `<p class="cnote">Para anotar os dados reais de cada dia, use a <a href="https://claude.ai/artifact/FrpSBxr2431eACBUXhyNC3" target="_blank" rel="noopener">planilha da viagem</a>.</p>`;
+  h += `<p class="cnote">Os dados reais de cada dia ficam na seção <b>Diário</b> deste app — painel, gráficos, gastos e backup único com a rota.</p>`;
   el.innerHTML = h;
   drawPaises(rows, totKm);
 }
@@ -1055,6 +1368,86 @@ window.__rotas = {
     if (scope !== 'NE') { setScope('NE'); return true; }
     return false;
   }
+};
+
+/* Ponte com o Diário/Hoje/backup (src/diario, src/main.js).
+   visitados continua na chave 'visitados-ba' e o cronograma em 'cfg-viagem-v1':
+   quem tinha o Rotas de Bike instalado não perde nada. */
+window.__rota = {
+  dados: DATA,
+  paradasNaRota: onroute,
+  fases: FASES,
+  visitados: () => [...done],
+  ultimoKmVisitado: lastDoneKm,
+  cfgRota: () => ({...cfg}),
+  aplicarEstado({visitados, cfg: cfgNovo}) {
+    if (visitados) { done = new Set(visitados.filter(id => byId[id])); saveDone(); }
+    if (cfgNovo) {
+      if (cfgNovo.start) cfg.start = cfgNovo.start;
+      if (cfgNovo.pace) cfg.pace = cfgNovo.pace;
+      if (cfgNovo.stay) cfg.stay = cfgNovo.stay;
+      if (cfgNovo.paradas && typeof cfgNovo.paradas === 'object') {
+        cfg.paradas = {};
+        for (const [id, dias] of Object.entries(cfgNovo.paradas)) {
+          if (byId[id] && !byId[id].opcional && Number.isFinite(dias)) {
+            cfg.paradas[id] = Math.max(0, Math.min(60, Math.round(dias)));
+          }
+        }
+      }
+      saveCfg(); computeSchedule(); syncCfgInputs();
+    }
+    renderHeader(); renderList(); drawStops(); updateProgress();
+    if (tab === 'crono') renderCrono();
+  },
+  aplicarPadraoNovo() {
+    cfg.start = '2027-01-20'; cfg.pace = 60;
+    saveCfg(); computeSchedule(); syncCfgInputs(); renderHeader(); renderList();
+    if (tab === 'crono') renderCrono();
+  },
+  irParaParada: id => goTo(id),
+  // Cronograma atual (com dias editados) para o Diário cruzar com o
+  // progresso real: folga até Ushuaia, datas das reservas e das fronteiras.
+  cronograma() {
+    const iso = n => dAt(n).toISOString().slice(0, 10);
+    return {
+      start: cfg.start, pace: cfg.pace, stay: cfg.stay, total: SCH.total,
+      at: { ...SCH.at },
+      paradas: onroute.map(s => ({ id: s.id, km: s.km })),
+      dataUshuaia: iso(SCH.at.ushuaia), kmUshuaia: byId.ushuaia.km,
+      dataPaine: iso(SCH.at.paine),
+    };
+  },
+  dataDaParada(id) { return SCH.at[id] != null ? dAt(SCH.at[id]).toISOString().slice(0, 10) : null; },
+  baseAtual: () => base,
+  reaplicarBase() { if (map) setBase(base, true); },
+  usarMapaOffline() { if (map && base !== 'offline') setBase('offline'); },
+  redimensionar() { if (map) map.invalidateSize(); },
+  mostrarPosicao(lat, lon, precisao) {
+    if (!map) return;
+    map.invalidateSize();
+    if (!gpsMk) gpsMk = L.marker([lat, lon], {icon: L.divIcon({className: 'gpsdot', iconSize: [18, 18]}), keyboard: false, zIndexOffset: 1100});
+    gpsMk.setLatLng([lat, lon]);
+    if (!map.hasLayer(gpsMk)) gpsMk.addTo(map);
+    if (precisao > 0) {
+      if (!gpsCir) gpsCir = L.circle([lat, lon], {radius: precisao, color: '#4DA3FF', weight: 1, fillOpacity: .12, interactive: false});
+      gpsCir.setLatLng([lat, lon]); gpsCir.setRadius(precisao);
+      if (!map.hasLayer(gpsCir)) gpsCir.addTo(map);
+    }
+    map.setView([lat, lon], Math.max(map.getZoom(), 10), {animate: !rm()});
+  },
+  limparPosicao() {
+    if (gpsMk && map?.hasLayer(gpsMk)) map.removeLayer(gpsMk);
+    if (gpsCir && map?.hasLayer(gpsCir)) map.removeLayer(gpsCir);
+  },
+  paradaPrevistaHoje() {
+    const hojeUTC = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+    const dia = Math.floor((hojeUTC - SCH.day0) / 864e5);
+    if (dia < 0) return null;
+    let atual = null;
+    for (const s of onroute) { if (SCH.at[s.id] <= dia) atual = s; else break; }
+    return atual;
+  },
+  voltar: () => window.__rotas.voltar(),
 };
 
 /* ---------- início ---------- */
