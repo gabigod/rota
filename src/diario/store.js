@@ -21,7 +21,9 @@ export const PADRAO_VIAGEM = { inicio: '2027-01-20', metaKm: 26545, diasPlanejad
 const padrao = () => ({
   v: 1,
   cfg: { nome: 'Tem', ...PADRAO_VIAGEM, odometro: 0, pais: 'Brasil', taxas: {}, ultimoBackup: null },
-  dias: [], gastos: [], pecas: [], checklist: []
+  dias: [], gastos: [], pecas: [], checklist: [],
+  fronteiras: [], // entradas em países: {id, pais, data, dias, saida?}
+  reservas: [], // estado das reservas: {id, feito, atualizadoEm?}
 });
 
 export const S = padrao();
@@ -91,7 +93,7 @@ function mudou() { agendar(); avisar(); }
 export async function carregar() {
   try {
     const e = await ler('estado');
-    if (e && e.v === 1) { const p = padrao(); Object.assign(S, { ...p, ...e, cfg: { ...p.cfg, ...e.cfg }, checklist: e.checklist || [] }); }
+    if (e && e.v === 1) { const p = padrao(); Object.assign(S, { ...p, ...e, cfg: { ...p.cfg, ...e.cfg }, checklist: e.checklist || [], fronteiras: e.fronteiras || [], reservas: e.reservas || [] }); }
     // Sem migrações hardcoded de data/meta: a configuração salva é a do usuário.
     // Padrões novos valem para instalação nova (ou pelo botão em Ajustes).
   } catch (e) { registrarErro(e); }
@@ -141,6 +143,24 @@ export function salvarChecklistItem(item) {
   return item;
 }
 export function apagarChecklistItem(id) { S.checklist = (S.checklist || []).filter(x => x.id !== id); mudou(); }
+export function salvarFronteira(entrada) {
+  if (!entrada.id) entrada.id = novoId();
+  if (!Array.isArray(S.fronteiras)) S.fronteiras = [];
+  const i = S.fronteiras.findIndex(x => x.id === entrada.id);
+  if (i >= 0) S.fronteiras[i] = entrada; else S.fronteiras.push(entrada);
+  S.fronteiras.sort((a, b) => a.data.localeCompare(b.data));
+  if (!entrada.saida) S.cfg.pais = entrada.pais;
+  mudou();
+  return entrada;
+}
+export function apagarFronteira(id) { S.fronteiras = (S.fronteiras || []).filter(x => x.id !== id); mudou(); }
+export function salvarReserva(reserva) {
+  if (!Array.isArray(S.reservas)) S.reservas = [];
+  const i = S.reservas.findIndex(x => x.id === reserva.id);
+  if (i >= 0) S.reservas[i] = reserva; else S.reservas.push(reserva);
+  mudou();
+  return reserva;
+}
 export function salvarCfg(patch) { Object.assign(S.cfg, patch); mudou(); }
 export function salvarTaxa(moeda, v) { if (v > 0) S.cfg.taxas[moeda] = v; else delete S.cfg.taxas[moeda]; mudou(); }
 
@@ -161,6 +181,7 @@ export async function aplicarBackupDiario(estado, tracks, modo) {
     for (const d of S.dias) if (d.trk && !(tracks && tracks[d.id])) apagar('trk:' + d.id).catch(registrarErro);
   }
   S.cfg = novo.cfg; S.dias = novo.dias; S.gastos = novo.gastos; S.pecas = novo.pecas; S.checklist = novo.checklist;
+  S.fronteiras = novo.fronteiras || []; S.reservas = novo.reservas || [];
   for (const [id, tr] of Object.entries(tracks || {})) await gravarTrilha(id, tr);
   ordenar(); mudou();
   const ok = await salvarAgora();

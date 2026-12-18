@@ -2,9 +2,14 @@
 // Funções puras: validar tudo ANTES de gravar qualquer coisa.
 //
 // v2: { app: 'rotas-de-bike', v: 2, exportadoEm,
-//       rota:   { visitados: [id...], cfg: {start, pace, stay, rest} },
-//       diario: { estado: {...}, tracks: {diaId: [[lat,lon,ele,km]...]} } }
+//       rota:   { visitados: [id...], cfg: {start, pace, stay, rest, paradas?} },
+//       diario: { estado: {..., fronteiras?, reservas?}, tracks: {...} } }
 // v1: { app: 'diario-da-viagem', v: 1, exportadoEm, estado, tracks }
+//
+// Campos novos (cfg.paradas = dias parados editados por parada;
+// estado.fronteiras = entradas em países; estado.reservas = reservas
+// feitas) são opcionais: backup antigo sem eles importa igual, e backup
+// novo aberto num app antigo só ignora o que não conhece.
 
 const ehObj = x => x != null && typeof x === 'object' && !Array.isArray(x);
 const ehNum = x => typeof x === 'number' && Number.isFinite(x);
@@ -38,6 +43,24 @@ export function validarEstadoDiario(estado) {
     if (c[k] != null && !ehNum(c[k])) throw new Error(`Backup inválido: "${k}" do diário não é número.`);
   }
   if (c.taxas != null && !ehObj(c.taxas)) throw new Error('Backup inválido: cotações do diário inválidas.');
+  // campos novos opcionais: fronteiras (entradas em países) e reservas
+  if (estado.fronteiras != null) {
+    if (!Array.isArray(estado.fronteiras)) throw new Error('Backup inválido: "fronteiras" não é uma lista.');
+    for (const r of estado.fronteiras) {
+      if (!ehObj(r) || !ehId(r.id) || typeof r.pais !== 'string' || !ehData(r.data)) {
+        throw new Error('Backup inválido: uma entrada de fronteira está sem país ou data válida.');
+      }
+      if (r.dias != null && !(ehNum(r.dias) && r.dias > 0 && r.dias <= 366)) throw new Error('Backup inválido: dias de permanência inválidos.');
+      if (r.saida != null && !ehData(r.saida)) throw new Error('Backup inválido: data de saída de país inválida.');
+    }
+  }
+  if (estado.reservas != null) {
+    if (!Array.isArray(estado.reservas)) throw new Error('Backup inválido: "reservas" não é uma lista.');
+    for (const r of estado.reservas) {
+      if (!ehObj(r) || !ehId(r.id)) throw new Error('Backup inválido: uma reserva está sem id.');
+      if (r.feito != null && typeof r.feito !== 'boolean') throw new Error('Backup inválido: estado de reserva inválido.');
+    }
+  }
   return estado;
 }
 
@@ -68,6 +91,14 @@ export function validarRota(rota) {
     if (c.start != null && !ehData(c.start)) throw new Error('Backup inválido: data de saída da rota inválida.');
     if (c.pace != null && !(ehNum(c.pace) && c.pace >= 20 && c.pace <= 200)) throw new Error('Backup inválido: ritmo da rota inválido.');
     if (c.stay != null && !['main', 'all', 'none'].includes(c.stay)) throw new Error('Backup inválido: dias parados da rota inválidos.');
+    if (c.paradas != null) {
+      if (!ehObj(c.paradas)) throw new Error('Backup inválido: dias parados editados inválidos.');
+      for (const [id, dias] of Object.entries(c.paradas)) {
+        if (!ehId(id) || !(ehNum(dias) && dias >= 0 && dias <= 60)) {
+          throw new Error('Backup inválido: dias parados editados inválidos.');
+        }
+      }
+    }
   }
   return rota;
 }
@@ -102,6 +133,8 @@ function resumir(rota, estado) {
     gastos: estado.gastos?.length || 0,
     pecas: estado.pecas?.length || 0,
     checklist: estado.checklist?.length || 0,
+    fronteiras: estado.fronteiras?.length || 0,
+    paradasEditadas: rota?.cfg?.paradas ? Object.keys(rota.cfg.paradas).length : 0,
   };
 }
 
@@ -137,6 +170,7 @@ export function aplicarEstadoDiario(atual, importado, modo, padrao) {
       cfg: { ...padrao.cfg, ...importado.cfg },
       dias: importado.dias || [], gastos: importado.gastos || [],
       pecas: importado.pecas || [], checklist: importado.checklist || [],
+      fronteiras: importado.fronteiras || [], reservas: importado.reservas || [],
     };
   }
   return {
@@ -146,6 +180,8 @@ export function aplicarEstadoDiario(atual, importado, modo, padrao) {
     gastos: mesclarListas(atual.gastos, importado.gastos),
     pecas: mesclarListas(atual.pecas, importado.pecas),
     checklist: mesclarListas(atual.checklist, importado.checklist),
+    fronteiras: mesclarListas(atual.fronteiras, importado.fronteiras),
+    reservas: mesclarListas(atual.reservas, importado.reservas),
   };
 }
 

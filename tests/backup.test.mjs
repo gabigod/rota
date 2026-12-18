@@ -60,3 +60,52 @@ test('visitados: mesclar é união, substituir é o do backup', () => {
   assert.deepEqual(aplicarVisitados(['a', 'b'], ['b', 'c'], 'mesclar').sort(), ['a', 'b', 'c']);
   assert.deepEqual(aplicarVisitados(['a', 'b'], ['c'], 'substituir'), ['c']);
 });
+
+test('backup v2 com campos novos: dias editados, fronteiras e reservas', () => {
+  const estadoNovo = {
+    ...estado,
+    fronteiras: [{ id: 'f1', pais: 'Bolívia', data: '2027-07-09', dias: 90 }],
+    reservas: [{ id: 'machu-picchu-ingresso', feito: true }],
+  };
+  const env = montarBackupV2({
+    visitados: ['cusco'],
+    cfgRota: { start: '2027-01-20', pace: 60, stay: 'main', paradas: { cusco: 6, salvador: 0 } },
+    estado: estadoNovo, tracks,
+  });
+  const lido = lerBackupTexto(JSON.stringify(env));
+  assert.deepEqual(lido.rota.cfg.paradas, { cusco: 6, salvador: 0 });
+  assert.equal(lido.estado.fronteiras[0].pais, 'Bolívia');
+  assert.equal(lido.estado.reservas[0].feito, true);
+  assert.equal(lido.resumo.fronteiras, 1);
+  assert.equal(lido.resumo.paradasEditadas, 2);
+});
+
+test('backup antigo sem campos novos importa igual; mesclar mantém os atuais', () => {
+  const env = montarBackupV2({ visitados: [], cfgRota: { start: '2027-01-20', pace: 60, stay: 'main' }, estado, tracks });
+  const lido = lerBackupTexto(JSON.stringify(env));
+  assert.equal(lido.rota.cfg.paradas, undefined);
+  const atual = {
+    ...estado,
+    fronteiras: [{ id: 'f0', pais: 'Peru', data: '2027-09-02', dias: 90 }],
+    reservas: [{ id: 'paine-campings', feito: true }],
+  };
+  const mesclado = aplicarEstadoDiario(atual, lido.estado, 'mesclar', estado);
+  assert.equal(mesclado.fronteiras.length, 1);
+  assert.equal(mesclado.reservas.length, 1);
+  const substituido = aplicarEstadoDiario(atual, lido.estado, 'substituir', estado);
+  assert.deepEqual(substituido.fronteiras, []);
+  assert.deepEqual(substituido.reservas, []);
+});
+
+test('validação rejeita campos novos quebrados', () => {
+  const base = { app: 'rotas-de-bike', v: 2, rota: { visitados: [], cfg: {} }, diario: { estado, tracks } };
+  const comParadas = JSON.parse(JSON.stringify(base));
+  comParadas.rota.cfg.paradas = { cusco: 'seis' };
+  assert.throws(() => lerBackupTexto(JSON.stringify(comParadas)), /dias parados editados inválidos/);
+  const comFronteira = JSON.parse(JSON.stringify(base));
+  comFronteira.diario.estado = { ...estado, fronteiras: [{ id: 'f1', pais: 'Bolívia', data: 'ontem' }] };
+  assert.throws(() => lerBackupTexto(JSON.stringify(comFronteira)), /fronteira/);
+  const comReserva = JSON.parse(JSON.stringify(base));
+  comReserva.diario.estado = { ...estado, reservas: [{ feito: true }] };
+  assert.throws(() => lerBackupTexto(JSON.stringify(comReserva)), /reserva/);
+});

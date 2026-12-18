@@ -5,7 +5,8 @@ GPX) com o **Diário da Viagem** dentro dele (dias pedalados, gastos, gráficos,
 peças, checklist). Saída de Tanque Novo (BA) em **20 de janeiro de 2027**, a
 **60 km/dia**, pela rota de **26.545 km** e 243 paradas originais — mais
 desvios opcionais fora dos totais. Funciona **offline**; só os mapas de fundo
-online e os links do Google Maps precisam de internet.
+online e os links do Google Maps precisam de internet — e dá para baixar
+os mapas das fases para usar offline (Mais › Mapas offline).
 
 ## As telas
 
@@ -14,8 +15,8 @@ computador:
 
 - **Rota** — mapa com a linha colorida por fase da viagem (Nordeste, Interior
   e Pantanal, Andes do norte, Atacama e Andes centrais, Patagônia, Volta
-  atlântica, Sul e Sudeste), paradas com busca, cronograma editável, números
-  da viagem, GPX por trecho. No celular, tocar numa parada abre um cartão
+  atlântica, Sul e Sudeste), paradas com busca, cronograma vivo (abaixo),
+  números da viagem, GPX por trecho. No celular, tocar numa parada abre um cartão
   deslizante (bottom sheet) com resumo, água, data estimada e "marcar
   visitado". Cada parada tem uma ilustração gerada no próprio aparelho
   (sem baixar nada) e um bloco "Apoio conhecido" só com o que os dados
@@ -26,19 +27,86 @@ computador:
   parada prevista para hoje pelo cronograma. Botão para registrar o dia já
   preenchido e para seguir a posição no mapa.
 - **Diário** — painel de progresso sobre a rota (km, % da volta, plano x
-  real), registro de dias manual ou importando GPX/FIT do ciclocomputador
-  (BSC200), gráficos de ritmo, altitude, pernoites e clima. O país é
-  sugerido pela posição na rota.
+  real, folga até Ushuaia), registro de dias manual ou importando GPX/FIT do
+  ciclocomputador (BSC200), gráficos de ritmo, altitude, pernoites e clima, e
+  a aba **Fronteiras** (permanência, reservas e cartões por fronteira). O
+  país é sugerido pela posição na rota.
 - **Gastos** — gastos em várias moedas com cotação guardada, totais por
   categoria, mês, país e forma de pagamento.
 - **Mais** — peças e manutenção da bike, checklist/documentos com sugestões,
-  tema Preto AMOLED (padrão), claro ou automático em Mais › Tema, configurações da viagem e o **backup único**.
+  **mapas offline** por fase, tema Preto AMOLED (padrão), claro ou automático
+  em Mais › Tema, configurações da viagem e o **backup único**.
+
+## Cronograma vivo e folga até Ushuaia
+
+Os **dias parados de cada parada são editáveis** no cartão da parada (aba
+Paradas): −/+ dias, com o padrão mostrado e botão para voltar a ele. Sem
+edição, vale o comportamento de sempre (no máximo 1 dia nas paradas
+principais). Editar recalcula datas e épocas na hora, e as edições vão no
+backup.
+
+O cartão **Folga até Ushuaia** (Painel, Hoje e aba Cronograma) cruza o plano
+com o progresso real — km acumulado do Diário, km manual/GPS da tela Hoje ou
+última parada visitada, sempre dizendo a fonte. Mostra a chegada a Ushuaia
+pelo plano (14/03/2028 sem edições), no seu ritmo real e voltando ao ritmo do
+plano, os dias adiantado/atrasado vs plano e a folga até o **limite seguro**
+(05/04/2028: Paine é época boa até março, Ushuaia até abril), com semáforo
+verde (14+ dias de folga), amarelo (menos de 14) ou vermelho (projeção
+depois do limite). Sem progresso registrado, mostra só o plano de
+referência — nada inventado.
+
+## Fronteiras, permanência e reservas
+
+Em **Diário › Fronteiras**: registre a **entrada em cada país** (data e dias
+concedidos, padrão 90 editável) e o app conta a permanência, avisa com
+**15 e 5 dias restantes** (também no Painel/Hoje) e guarda o histórico de
+entradas/saídas. Os **cartões por fronteira**, na ordem do trajeto, trazem a
+orientação geral: RG/CIN físico com menos de 10 anos ou passaporte (CNH não
+serve), guardar comprovante de entrada (Bolívia/Chile/Peru), febre
+amarela/CIVP (Bolívia e Paraguai podem pedir), seguro saúde na Argentina
+(declaração prevista em lei; hospital público pode cobrar sem seguro) e
+permanência geral de 90 dias prorrogável. É orientação para planejar —
+confira as regras perto de cada fronteira.
+
+As **reservas** que os dados da rota indicam — ingresso de Machu Picchu,
+campings/refúgios de Torres del Paine, barco do Lago O'Higgins (temporada
+1º/nov–30/abr, com alerta se a data estimada cair fora), guia da Serra da
+Capivara e da Serra das Confusões (opcional), tour da Death Road (opcional)
+e pinguins-rei — mostram a chegada estimada pelo cronograma, quando reservar
+(antecedência orientativa) e o estado feito/pendente, tudo no backup.
+
+## Mapa offline de verdade
+
+Em **Mais › Mapas offline**, baixe o mapa de cada **fase** da rota: só o
+**corredor ao longo da linha**, zooms 8–14 no detalhe completo (ruas) ou
+8–12 no essencial (estradas). Tamanhos medidos em dez/2026: de ~19 MB
+(Patagônia) a ~71 MB (Sul e Sudeste) no completo; ~275 MB a volta inteira.
+O botão **Calcular tamanho** mostra o valor exato do dia antes de baixar; o
+download tem progresso e cancelamento, e dá para apagar o pacote. Com
+pacotes baixados, o mapa usa os tiles guardados **automaticamente ao ficar
+sem internet** (e volta ao online quando a conexão retorna), ou escolhendo
+**Offline (baixado)** no tipo de mapa. No Preto AMOLED o mapa offline é
+preto de verdade.
+
+A fonte é o **Protomaps** (dados OpenStreetMap em PMTiles): o app extrai o
+corredor do build diário deles com requisições Range — o fluxo documentado
+para isso — e guarda um arquivo PMTiles por fase no aparelho. Nada de baixar
+tiles em massa dos servidores do OpenStreetMap/CARTO: a política de uso
+deles proíbe prefetch/offline, então os mapas online continuam só para
+visualização. Limites honestos: fora do corredor (uns ±3–7 km da linha no
+zoom de rua, mais largo nos zooms baixos) e abaixo do zoom 8 volta o desenho
+vetorial da rota; acima do zoom baixado a imagem é ampliada; o pacote é uma
+foto do OpenStreetMap no dia do download e fica só no aparelho (não vai no
+backup — se limpar os dados do app, baixe de novo).
 
 ## Backup único (v2)
 
-Em **Mais → Backup** você exporta um arquivo só com tudo: paradas visitadas e
-cronograma da rota **e** o diário inteiro (dias, gastos, peças, checklist e
-trilhas importadas). Ao importar, o app mostra um resumo e pergunta se quer
+Em **Mais → Backup** você exporta um arquivo só com tudo: paradas visitadas,
+cronograma da rota (incluindo dias parados editados) **e** o diário inteiro
+(dias, gastos, peças, checklist, entradas de fronteira, reservas e trilhas
+importadas). Os campos novos são opcionais: backup antigo sem eles importa
+igual, e o app antigo ignora o que não conhece num backup novo. Os pacotes
+de mapa offline não vão no backup (são grandes e dá para baixar de novo). Ao importar, o app mostra um resumo e pergunta se quer
 **juntar** com o que já tem ou **substituir** tudo; o arquivo é validado
 antes de gravar qualquer coisa. O backup antigo do Diário da Viagem
 standalone (v1) também importa — ele traz só o diário. Se o último backup
@@ -94,9 +162,11 @@ cd android && ./gradlew assembleDebug   # precisa do Android SDK/JDK 21
 ```bash
 npm ci
 npm run dev      # servidor local
-npm test         # testes (backup v1/v2, GPS/próxima parada, água, dias por data)
+npm test         # testes (backup, GPS, água, cronograma/folga, fronteiras, mapa offline)
 npm run build    # gera dist/
-node scripts/capturas.mjs   # capturas desktop/celular em capturas/ (precisa do build)
+node scripts/capturas.mjs        # capturas desktop/celular em capturas/ (precisa do build)
+node scripts/capturas-v2.mjs     # capturas celular das telas novas (-v2; mapas pede internet)
+node scripts/teste-mapa-offline.mjs  # baixa a Patagônia, corta a rede e confere os tiles
 ```
 
 | Pasta ou arquivo | O que é |
@@ -106,6 +176,10 @@ node scripts/capturas.mjs   # capturas desktop/celular em capturas/ (precisa do 
 | `src/diario/` | O diário isolado (classes `dj-*`): painel, dias, gráficos, gastos, peças, checklist |
 | `src/backup.js` | Backup único v2 + leitura do v1, com validação (funções puras, testadas) |
 | `src/estrada.js` | GPS na rota, próxima parada, subida e água (funções puras, testadas) |
+| `src/cronograma.js` | Dias editáveis, espelho testável do cronograma e folga até Ushuaia |
+| `src/fronteiras.js` | Cartões de fronteira, permanência e reservas (dados + contas puras) |
+| `src/mapa-offline.js` | Corredor, PMTiles (ler/escrever), planejamento e download por fase |
+| `src/mapa-camada.js` | Pacotes no IndexedDB e camada Leaflet dos tiles baixados |
 | `src/native.js` | Ponte com o Android: GPX/backup, botão voltar, fontes |
 | `dados/rota.json` | A rota: trajeto, paradas, perfil, água, épocas e desvios opcionais |
 | `public/gpx/` | Um GPX para cada trecho e um para a rota inteira |

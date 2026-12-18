@@ -7,6 +7,7 @@ import '@fontsource-variable/jetbrains-mono';
 import './diario/style.css';
 import { iniciarNativo } from './native.js';
 import { iniciarDiario } from './diario/main.js';
+import * as MapaOffline from './mapa-camada.js';
 
 const SECOES = ['rota', 'hoje', 'diario', 'gastos', 'mais'];
 const TITULOS = {
@@ -66,5 +67,9 @@ window.__app = {
 };
 
 document.body.dataset.secao = 'rota';
+// Ponte do mapa offline: o mapa da rota (app.html) pede a camada de tiles
+// baixados por aqui; os pacotes carregam do IndexedDB sem travar a abertura.
+window.__mapaOffline = MapaOffline;
 iniciarDiario();
+MapaOffline.carregarPacotes();
 iniciarNativo();

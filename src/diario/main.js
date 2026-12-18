@@ -6,6 +6,7 @@ import {
   S, PAISES, FLAG, MOEDA_PAIS, MOEDAS, CATS, PAGS, PERNOITES, CLIMAS, PADRAO_VIAGEM,
   aoMudar, aoErroGravar, erroGravar, carregar, salvarAgora, lerTrilha, salvarDia, apagarDia,
   salvarGasto, apagarGasto, salvarPeca, apagarPeca, salvarChecklistItem, apagarChecklistItem,
+  salvarFronteira, apagarFronteira, salvarReserva,
   salvarCfg, salvarTaxa, coletarTracks, marcarBackup, aplicarBackupDiario,
   carregarExemplo, apagarExemplo, temExemplo
 } from './store.js';
@@ -15,6 +16,10 @@ import { barras, linha, hbarras, calor, perfil, forma, cartao } from './charts.j
 import { salvarArquivo, nativo, aplicarBarrasSistema } from '../native.js';
 import { lerBackupTexto, montarBackupV2, aplicarVisitados } from '../backup.js';
 import { pontoNaRota, ateProximaParada, paisNoKm } from '../estrada.js';
+import { avaliarFolga, diaPlanejadoDoKm } from '../cronograma.js';
+import { FRONTEIRAS, RESERVAS, PAISES_ROTA, PERMANENCIA_PADRAO_DIAS, permanencia, entradaAberta, estadoReserva } from '../fronteiras.js';
+import * as MapaOffline from '../mapa-camada.js';
+import { FASES_MAPA, faixaKmDaFase, ZOOM_ESSENCIAL, ZOOM_COMPLETO } from '../mapa-offline.js';
 
 const { n0, n1, n2, kmTxt, brl, brl0, dinheiro, dur, hoje, addDias, difDias, semanaDe, mesCurto, mesLongo, dm, dataLonga, diaSemana, num, esc } = F;
 const $ = s => document.querySelector(s);
@@ -79,12 +84,12 @@ function cartaoRota() {
     <div class="dj-bts duas" style="margin-top:10px"><button class="dj-btn" data-act="ir-hoje">Tela Hoje (GPS)</button><button class="dj-btn" data-act="ir-rota">Ver no mapa</button></div></section>`;
 }
 function telaPainel() {
-  if (st.vazio) return bannerErro() + cartaoRota() + `<div class="dj-vazio"><h2>Sua viagem começa aqui</h2><p>Registre cada dia pedalado e cada gasto. Os números e gráficos se montam sozinhos.${st.faltamParaSair ? ` Faltam <b>${st.faltamParaSair}</b> dias para a saída (${F.dm(S.cfg.inicio)}/${S.cfg.inicio.slice(0, 4)}).` : ''}</p>
+  if (st.vazio) return bannerErro() + cartaoRota() + bannerPermanencia() + cartaoFolgaHTML() + `<div class="dj-vazio"><h2>Sua viagem começa aqui</h2><p>Registre cada dia pedalado e cada gasto. Os números e gráficos se montam sozinhos.${st.faltamParaSair ? ` Faltam <b>${st.faltamParaSair}</b> dias para a saída (${F.dm(S.cfg.inicio)}/${S.cfg.inicio.slice(0, 4)}).` : ''}</p>
     <div class="dj-bts"><button class="dj-btn dj-p" data-act="novo-dia">Registrar um dia</button><button class="dj-btn" data-act="importar">Importar arquivo do BSC200</button><button class="dj-btn" data-act="exemplo">Ver com dados de exemplo</button></div></div>`;
   const ex = temExemplo() ? `<div class="dj-banner"><span>Você está vendo dados de exemplo.</span><button class="dj-btn" data-act="limpar-exemplo">Apagar exemplo</button></div>` : '';
   const dif = st.noPlano, ok = dif >= 0;
   const planoPct = S.cfg.metaKm ? Math.min(100, st.planoHoje / S.cfg.metaKm * 100) : 0;
-  let o = bannerErro() + ex + bannerBackup() + cartaoRota();
+  let o = bannerErro() + ex + bannerBackup() + cartaoRota() + bannerPermanencia() + cartaoFolgaHTML();
   o += `<div class="dj-hero"><div class="dj-big">${n0(st.kmTotal)}<small>km</small></div>
     <div class="dj-de">de ${n0(S.cfg.metaKm)} km · ${n1(st.pctMeta)}% da volta</div>
     <div class="dj-prog" role="img" aria-label="Progresso"><i style="width:${st.pctMeta}%"></i><b style="left:calc(${planoPct}% - 1px)" title="Onde o plano manda estar hoje"></b></div>
@@ -327,6 +332,7 @@ function telaMais() {
   o += `<div class="dj-bts"><button class="dj-btn" data-act="nova-peca">Adicionar peça</button></div>`;
 
   o += telaChecklist();
+  o += telaMapasOffline();
   o += `<h2>Dados</h2><div class="dj-menu">
     <button data-act="exp-backup"><span>Salvar backup único<small>Rota (visitadas + cronograma) e diário num arquivo só, para guardar no Drive${S.cfg.ultimoBackup ? ` · último em ${dataLonga(F.iso(new Date(S.cfg.ultimoBackup)))}` : ''}</small></span><span class="dj-seta">›</span></button>
     <button data-act="imp-backup"><span>Restaurar backup<small>Aceita o backup único novo e o backup antigo do Diário</small></span><span class="dj-seta">›</span></button>
@@ -399,7 +405,11 @@ function escolherModoBackup(texto) {
   pend = { backup: b };
   const quando = b.exportadoEm ? dataLonga(F.iso(new Date(b.exportadoEm))) : 'data desconhecida';
   const partes = [`${b.resumo.dias} dias`, `${b.resumo.gastos} gastos`, `${b.resumo.pecas} peças`];
-  if (b.tipo === 'v2') partes.unshift(`${b.resumo.visitados} paradas visitadas`);
+  if (b.resumo.fronteiras) partes.push(`${b.resumo.fronteiras} registros de fronteira`);
+  if (b.tipo === 'v2') {
+    partes.unshift(`${b.resumo.visitados} paradas visitadas`);
+    if (b.resumo.paradasEditadas) partes.push(`${b.resumo.paradasEditadas} paradas com dias editados`);
+  }
   abrirSheet(`<h2>Restaurar backup</h2>
     <p style="color:var(--muted)">${b.tipo === 'v2' ? 'Backup único (rota + diário)' : 'Backup antigo do Diário da Viagem (só o diário; a rota não muda)'} salvo em ${quando}: ${partes.join(' · ')}.</p>
     <div class="dj-bts"><button class="dj-btn dj-p" data-act="restaurar" data-modo="mesclar">Juntar com o que já tenho</button><button class="dj-btn dj-d" data-act="restaurar" data-modo="substituir">Substituir tudo${b.tipo === 'v2' ? ' (rota e diário)' : ''}</button><button class="dj-btn" data-act="fechar">Cancelar</button></div>`);
@@ -411,7 +421,11 @@ async function restaurarBackup(modo) {
     const r = rota();
     if (b.tipo === 'v2' && r) {
       const visitados = aplicarVisitados(r.visitados(), b.rota.visitados || [], modo);
-      r.aplicarEstado({ visitados, cfg: modo === 'substituir' ? b.rota.cfg : null });
+      // substituir: cronograma inteiro do backup. juntar: mantém o seu e
+      // só soma os dias parados editados (o do backup ganha por parada).
+      const cfg = modo === 'substituir' ? b.rota.cfg
+        : b.rota.cfg?.paradas ? { paradas: { ...(r.cfgRota().paradas || {}), ...b.rota.cfg.paradas } } : null;
+      r.aplicarEstado({ visitados, cfg });
     }
     fecharSheet();
     aviso(`Restaurado: ${b.resumo.dias} dias e ${b.resumo.gastos} gastos${b.tipo === 'v2' ? ' e as paradas visitadas' : ''}.`);
@@ -545,6 +559,7 @@ function telaHoje() {
     </form></section>`;
   const previsto = r.paradaPrevistaHoje();
   if (previsto) o += `<p class="dj-nota" style="margin:0 4px">Pelo cronograma, hoje você estaria perto de <b>${esc(previsto.nome)}</b> (km ${n0(previsto.km)}).</p>`;
+  o += bannerPermanencia() + cartaoFolgaHTML();
   return o;
 }
 
@@ -613,12 +628,293 @@ async function alternarSeguir() {
   render();
 }
 
+// ---------- MAPAS OFFLINE ----------
+const mapaEstado = new Map(); // faseId -> { estimativa, progresso, erro, controller }
+let mapaDetalhe = ZOOM_COMPLETO; // 14 completo · 12 essencial
+let mapaUso = null;
+const mb = bytes => bytes >= 1048576 ? `${n1(bytes / 1048576).replace(',0', '')} MB` : `${n0(bytes / 1024)} KB`;
+
+function telaMapasOffline() {
+  const r = rota();
+  let o = `<h2 id="mapas-offline">Mapas offline</h2>
+    <section class="dj-card">
+      <p style="margin:0">Baixe o mapa de cada fase da rota para usar <b>sem internet</b>: só o corredor ao longo da linha (zooms ${8}–${mapaDetalhe}), não o continente. Os dados são do OpenStreetMap, extraídos dos builds diários do Protomaps — nada de baixar tiles em massa dos servidores do OSM/CARTO, que proíbem isso.</p>
+      <p class="dj-nota">Depois de baixar, o mapa usa os tiles guardados automaticamente quando ficar sem internet (ou escolha “Offline (baixado)” no tipo de mapa). Fora do corredor e abaixo do zoom 8, volta o desenho vetorial da rota. Acima do zoom baixado, o mapa amplia a imagem.</p>
+      ${mapaUso ? `<p class="dj-nota">Armazenamento do app neste aparelho: ${mb(mapaUso.usado)} usados${mapaUso.cota ? ` de ${mb(mapaUso.cota)} disponíveis` : ''}.</p>` : ''}
+      <div class="dj-chips" role="group" aria-label="Detalhe do mapa" style="margin-top:10px">
+        <button class="dj-chip" data-act="mapa-detalhe" data-z="${ZOOM_COMPLETO}" aria-pressed="${mapaDetalhe === ZOOM_COMPLETO}">Completo · zoom até 14 (ruas)</button>
+        <button class="dj-chip" data-act="mapa-detalhe" data-z="${ZOOM_ESSENCIAL}" aria-pressed="${mapaDetalhe === ZOOM_ESSENCIAL}">Essencial · zoom até 12 (estradas)</button>
+      </div>
+    </section>`;
+  for (const fase of FASES_MAPA) {
+    const pacote = MapaOffline.pacoteDaFase(fase.id);
+    const est = mapaEstado.get(fase.id) || {};
+    const faixa = r ? faixaKmDaFase(fase, r.dados.ufs) : null;
+    o += `<section class="dj-card dj-mapa-fase">
+      <h3>${esc(fase.nome)}</h3>
+      <p class="dj-nota" style="margin:0 0 8px">${faixa ? `km ${n0(faixa[0])}–${n0(faixa[1])} da rota · ` : ''}tamanho aproximado: <b>${fase.tamanhoAproxMB[mapaDetalhe]} MB</b> no detalhe ${mapaDetalhe === ZOOM_COMPLETO ? 'completo' : 'essencial'} (calcule para o valor exato de hoje).</p>`;
+    if (pacote) {
+      o += `<p style="margin:0"><b>Baixado ✓</b> · ${mb(pacote.bytes)} · zoom até ${pacote.zMax} · ${n0(pacote.tiles)} tiles · mapa de ${esc(pacote.build.replace('.pmtiles', ''))} · baixado em ${dataBR(pacote.baixadoEm.slice(0, 10))}</p>
+        <div class="dj-bts duas" style="margin-top:10px">
+          <button class="dj-btn dj-p" data-act="mapa-usar">Usar no mapa</button>
+          <button class="dj-btn dj-d" data-act="mapa-apagar" data-id="${esc(fase.id)}">Apagar pacote</button>
+        </div>`;
+    } else if (est.progresso) {
+      const pct = est.progresso.total ? Math.min(100, est.progresso.feito / est.progresso.total * 100) : 0;
+      o += `<p style="margin:0" id="mapa-txt-${fase.id}">${est.progresso.fase === 'planejando' ? 'Calculando o tamanho exato…' : `Baixando… ${mb(est.progresso.feito)} de ${mb(est.progresso.total)} (${n0(pct)}%)`}</p>
+        <div class="dj-prog" style="margin:8px 0"><i id="mapa-prog-${fase.id}" style="width:${pct}%"></i></div>
+        <div class="dj-bts"><button class="dj-btn" data-act="mapa-cancelar" data-id="${esc(fase.id)}">Cancelar</button></div>`;
+    } else {
+      if (est.estimativa) {
+        o += `<p style="margin:0">Tamanho exato hoje: <b>${mb(est.estimativa.bytes)}</b> · ${n0(est.estimativa.tiles)} tiles (zoom 8–${mapaDetalhe}).</p>`;
+      }
+      if (est.erro) o += `<p class="dj-nota" style="color:var(--bad)">${esc(est.erro)}</p>`;
+      o += `<div class="dj-bts duas" style="margin-top:10px">
+          <button class="dj-btn" data-act="mapa-estimar" data-id="${esc(fase.id)}">Calcular tamanho</button>
+          <button class="dj-btn dj-p" data-act="mapa-baixar" data-id="${esc(fase.id)}">Baixar ${est.estimativa ? mb(est.estimativa.bytes) : '≈' + fase.tamanhoAproxMB[mapaDetalhe] + ' MB'}</button>
+        </div>`;
+    }
+    o += `</section>`;
+  }
+  o += `<p class="dj-nota" style="margin:0 4px 12px">Os pacotes ficam só neste aparelho (não vão no backup). Se apagar o app ou limpar os dados, baixe de novo. O mapa baixado é uma foto do OpenStreetMap no dia do download.</p>`;
+  return o;
+}
+
+async function acaoMapaEstimativa(fase) {
+  const est = mapaEstado.get(fase.id) || {};
+  est.progresso = { fase: 'planejando', feito: 0, total: 0 }; est.erro = null;
+  mapaEstado.set(fase.id, est); render();
+  try {
+    est.estimativa = await MapaOffline.estimarFase(fase, mapaDetalhe);
+  } catch (e) {
+    est.erro = 'Não consegui calcular agora (precisa de internet): ' + e.message;
+  }
+  est.progresso = null; render();
+}
+async function acaoMapaBaixar(fase) {
+  const est = mapaEstado.get(fase.id) || {};
+  const controller = new AbortController();
+  est.controller = controller; est.erro = null;
+  est.progresso = { fase: 'planejando', feito: 0, total: 0 };
+  mapaEstado.set(fase.id, est); render();
+  try {
+    const meta = await MapaOffline.baixarFase(fase, mapaDetalhe, {
+      signal: controller.signal,
+      aoProgresso: p => {
+        est.progresso = p;
+        const barra = document.getElementById('mapa-prog-' + fase.id);
+        const txt = document.getElementById('mapa-txt-' + fase.id);
+        if (barra && p.total) barra.style.width = Math.min(100, p.feito / p.total * 100) + '%';
+        if (txt) txt.textContent = p.fase === 'planejando' ? 'Calculando o tamanho exato…' : `Baixando… ${mb(p.feito)} de ${mb(p.total)} (${n0(Math.min(100, p.feito / p.total * 100))}%)`;
+      },
+    });
+    est.estimativa = null;
+    aviso(`Mapa ${fase.nome} baixado (${mb(meta.bytes)}). Já está em uso no mapa.`);
+    rota()?.usarMapaOffline();
+  } catch (e) {
+    est.erro = e.name === 'AbortError' ? 'Download cancelado. Nada foi guardado.' : 'Não consegui baixar: ' + e.message;
+  }
+  est.progresso = null; est.controller = null;
+  MapaOffline.usoArmazenamento().then(u => { mapaUso = u; });
+  render();
+}
+function irParaMapas() {
+  setTimeout(() => document.getElementById('mapas-offline')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
+}
+
+// ---------- FRONTEIRAS, PERMANÊNCIA E RESERVAS ----------
+function telaFronteiras() {
+  const r = rota();
+  const aberta = entradaAberta(S.fronteiras);
+  let o = `<p class="dj-nota" style="margin:0 4px 12px">Orientação geral para brasileiro em turismo: RG/CIN físico com menos de 10 anos ou passaporte (CNH não serve), permanência geral de 90 dias prorrogável. Regras mudam — confira perto de cada fronteira.</p>`;
+
+  o += `<h2>Permanência</h2>`;
+  if (aberta) {
+    const p = permanencia(aberta, hoje());
+    const cor = p.nivel === 'ok' ? 'var(--good)' : p.nivel === 'atencao' ? 'var(--warn)' : 'var(--bad)';
+    o += `<section class="dj-card" style="border-left:4px solid ${cor}">
+      <h3>${FLAG[aberta.pais] || ''} ${esc(aberta.pais)} — ${p.restantes < 0 ? 'permanência vencida' : `${p.restantes} ${p.restantes === 1 ? 'dia restante' : 'dias restantes'}`}</h3>
+      <p style="margin:0">Entrou em ${dataBR(aberta.data)} · ${p.dias} dias concedidos · limite <b>${dataBR(p.limiteISO)}</b> · ${p.usados} ${p.usados === 1 ? 'dia usado' : 'dias usados'}.</p>
+      ${p.nivel === 'atencao' ? '<p class="dj-nota">Faltam 15 dias ou menos: já vale planejar prorrogação ou saída.</p>' : ''}
+      ${p.nivel === 'urgente' ? '<p class="dj-nota">Faltam 5 dias ou menos: prorrogue ou saia do país.</p>' : ''}
+      ${p.nivel === 'vencido' ? '<p class="dj-nota">O prazo passou. Procure a migração do país para regularizar/prorrogar.</p>' : ''}
+      <div class="dj-bts duas" style="margin-top:10px">
+        <button class="dj-btn dj-p" data-act="fronteira-saida" data-id="${esc(aberta.id)}">Registrar saída</button>
+        <button class="dj-btn" data-act="fronteira-editar" data-id="${esc(aberta.id)}">Editar entrada</button>
+      </div></section>`;
+  } else {
+    o += `<section class="dj-card"><p style="margin:0">Nenhuma entrada em país registrada. Ao cruzar uma fronteira, registre aqui: o app conta os dias de permanência e avisa com 15 e 5 dias restantes.</p>
+      <div class="dj-bts" style="margin-top:10px"><button class="dj-btn dj-p" data-act="fronteira-nova">Registrar entrada em país</button></div></section>`;
+  }
+  const historico = [...(S.fronteiras || [])].reverse();
+  if (historico.length) {
+    o += historico.map(e => {
+      const p = permanencia(e, hoje());
+      const detalhe = e.saida
+        ? `${dataBR(e.data)} → ${dataBR(e.saida)} · ${p.usados} dias`
+        : `desde ${dataBR(e.data)} · limite ${dataBR(p.limiteISO)}`;
+      return `<div class="dj-check"><span class="dj-check-txt"><b>${FLAG[e.pais] || ''} ${esc(e.pais)}</b><br><small style="color:var(--muted)">${detalhe} · ${p.dias} dias concedidos</small></span>
+        <button class="dj-btn" data-act="fronteira-editar" data-id="${esc(e.id)}">Editar</button>
+        <button class="dj-check-x" data-act="fronteira-apagar" data-id="${esc(e.id)}" aria-label="Apagar registro da ${esc(e.pais)}">×</button></div>`;
+    }).join('');
+    if (aberta) o += `<div class="dj-bts"><button class="dj-btn" data-act="fronteira-nova">Registrar outra entrada</button></div>`;
+  }
+
+  o += `<h2>Reservas e agendamentos</h2>
+    <p class="dj-nota" style="margin:0 4px 10px">Datas pelo cronograma atual (com seus dias editados). "Reservar em" é orientação de antecedência, não regra oficial.</p>`;
+  for (const reserva of RESERVAS) {
+    const registro = (S.reservas || []).find(x => x.id === reserva.id);
+    const dataEst = r?.dataDaParada(reserva.parada);
+    const est = estadoReserva(reserva, dataEst, hoje(), registro);
+    const chip = est.status === 'feito' ? '<span class="dj-status dj-st-ok">feito ✓</span>'
+      : est.status === 'reservar-agora' ? '<span class="dj-status dj-st-agora">reservar agora</span>'
+      : est.status === 'aguardar' ? `<span class="dj-status">reservar em ${dataBR(est.reservarEmISO)}</span>`
+      : '<span class="dj-status">sem data estimada</span>';
+    o += `<section class="dj-card dj-reserva">
+      <h3>${esc(reserva.titulo)} ${chip}</h3>
+      <p style="margin:0">${esc(reserva.detalhe)}</p>
+      <p class="dj-nota">Chegada estimada: <b>${dataBR(dataEst)}</b>${est.reservarEmISO && est.status !== 'feito' ? ` · reservar em torno de <b>${dataBR(est.reservarEmISO)}</b> (${reserva.antecedenciaDias} dias antes)` : ''}.</p>
+      ${est.foraDeTemporada ? '<p class="dj-nota" style="color:var(--bad)"><b>Atenção:</b> pela data estimada, você chega fora da temporada do barco (1º/nov–30/abr). Reveja o ritmo antes da Carretera Austral.</p>' : ''}
+      <div class="dj-bts" style="margin-top:10px"><button class="dj-btn ${registro?.feito ? '' : 'dj-p'}" data-act="reserva-toggle" data-id="${esc(reserva.id)}" aria-pressed="${!!registro?.feito}">${registro?.feito ? 'Desmarcar' : 'Marcar como feito'}</button></div>
+    </section>`;
+  }
+
+  o += `<h2>Cartões por fronteira</h2>
+    <p class="dj-nota" style="margin:0 4px 10px">Na ordem do trajeto, com a data estimada pelo cronograma. Confira as regras perto da viagem.</p>`;
+  for (const f of FRONTEIRAS) {
+    const dataEst = r?.dataDaParada(f.parada);
+    o += `<section class="dj-card">
+      <h3>${FLAG[f.de] || ''} ${esc(f.de)} → ${FLAG[f.para] || ''} ${esc(f.para)}</h3>
+      <p class="dj-nota" style="margin:0 0 8px">${esc(f.trecho)} · km ${n0(f.km)} da rota · chegada estimada <b>${dataBR(dataEst)}</b></p>
+      <ul style="margin:0;padding-left:18px">${f.notas.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+    </section>`;
+  }
+  return o;
+}
+
+function formFronteira(entrada = {}) {
+  const novo = !entrada.id;
+  pend = { fronteiraId: entrada.id || null };
+  abrirSheet(`<h2>${novo ? 'Registrar entrada em país' : 'Editar entrada'}</h2>
+    <form id="dj-f-fronteira" autocomplete="off">
+    ${campo('País', `<select name="pais">${opcoes([...PAISES_ROTA, 'Brasil'], entrada.pais || paisSugerido())}</select>`)}
+    <div class="dj-par">${campo('Data de entrada', `<input type="date" name="data" required value="${entrada.data || hoje()}">`)}
+    ${campo('Dias concedidos', `<input name="dias" inputmode="numeric" value="${entrada.dias || PERMANENCIA_PADRAO_DIAS}">`, 'Padrão geral: 90. Confira o carimbo/registro.')}</div>
+    ${campo('Data de saída (se já saiu)', `<input type="date" name="saida" value="${entrada.saida || ''}">`)}
+    <p class="dj-erro" id="dj-erro"></p>
+    <div class="dj-acoes"><button type="button" class="dj-btn" data-act="fechar">Cancelar</button><button class="dj-btn dj-p" type="submit">Salvar</button></div></form>`);
+}
+function enviarFronteira(ev) {
+  ev.preventDefault();
+  const f = ev.target, erro = $('#dj-erro');
+  const data = f.elements.data.value, saida = f.elements.saida.value || null;
+  const dias = Math.round(num(f.elements.dias.value));
+  if (!data) { erro.textContent = 'Escolha a data de entrada.'; return; }
+  if (!(dias > 0 && dias <= 366)) { erro.textContent = 'Dias concedidos fora do normal (1–366).'; return; }
+  if (saida && saida < data) { erro.textContent = 'A saída não pode ser antes da entrada.'; return; }
+  const id = pend?.fronteiraId;
+  fecharSheet();
+  salvarFronteira({ id: id || undefined, pais: f.elements.pais.value, data, dias, ...(saida ? { saida } : {}) });
+  aviso('Entrada registrada.');
+}
+function formSaidaFronteira(id) {
+  const e = (S.fronteiras || []).find(x => x.id === id); if (!e) return;
+  pend = { fronteiraId: id };
+  abrirSheet(`<h2>Saída da ${esc(e.pais)}</h2>
+    <form id="dj-f-saida" autocomplete="off">
+    ${campo('Data de saída', `<input type="date" name="saida" required value="${hoje()}">`, `Entrou em ${dataBR(e.data)}.`)}
+    <p class="dj-erro" id="dj-erro"></p>
+    <div class="dj-acoes"><button type="button" class="dj-btn" data-act="fechar">Cancelar</button><button class="dj-btn dj-p" type="submit">Registrar saída</button></div></form>`);
+}
+
+// ---------- folga até Ushuaia (cronograma vivo) ----------
+// Progresso real para cruzar com o plano: km do Diário, km manual/GPS da
+// tela Hoje ou última parada visitada — o maior deles, com a fonte dita.
+// Dados de exemplo não contam como progresso, e posição marcada antes da
+// saída (teste de GPS) também não: sem viagem começada, só o plano.
+function progressoReal() {
+  const r = rota(); if (!r) return null;
+  const crono = r.cronograma();
+  const stats = calcular(S);
+  const dias = [...S.dias].sort((a, b) => a.data.localeCompare(b.data));
+  const candidatos = [];
+  if (!temExemplo() && stats.kmTotal > 0 && dias.length) {
+    candidatos.push({ km: stats.kmTotal, data: dias[dias.length - 1].data, fonte: 'km acumulado do Diário' });
+  }
+  if (gps.pos?.km > 0) candidatos.push({ km: gps.pos.km, data: hoje(), fonte: 'GPS da tela Hoje', teste: true });
+  else if (gps.kmManual > 0) candidatos.push({ km: gps.kmManual, data: hoje(), fonte: 'km informado na tela Hoje', teste: true });
+  const visitado = r.ultimoKmVisitado();
+  if (visitado > 0) candidatos.push({ km: visitado, data: hoje(), fonte: 'última parada marcada como visitada', teste: true });
+  const uteis = candidatos.filter(c => !(c.teste && c.data < crono.start));
+  if (!uteis.length) return null;
+  const melhor = uteis.reduce((a, b) => (b.km > a.km ? b : a));
+  const primeira = dias.length && !temExemplo() ? dias[0].data : null;
+  const inicio = primeira && primeira < crono.start ? primeira : crono.start;
+  const diasDecorridos = Math.max(1, difDias(inicio, melhor.data));
+  return { km: melhor.km, dataReferenciaISO: melhor.data, diasDecorridos, fonte: melhor.fonte };
+}
+function folgaAtual() {
+  const r = rota(); if (!r) return null;
+  const c = r.cronograma();
+  return avaliarFolga({
+    plano: {
+      dataUshuaiaISO: c.dataUshuaia, kmUshuaia: c.kmUshuaia,
+      diaDoKm: km => diaPlanejadoDoKm(c.paradas, c.at, km),
+    },
+    real: progressoReal(),
+    hojeISO: hoje(),
+  });
+}
+const dataBR = iso => iso ? dataLonga(iso) : '—';
+function cartaoFolgaHTML() {
+  const f = folgaAtual();
+  if (!f) return '';
+  const num = (l, v) => `<div class="num"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+  let nums = num('Ushuaia pelo plano', dataBR(f.plano.dataUshuaiaISO))
+    + num('Limite seguro', dataBR(f.limiteISO))
+    + num('Folga do plano', `${f.plano.folgaLimiteDias} dias`);
+  if (f.temReal) {
+    nums += num('Ushuaia no seu ritmo', dataBR(f.dataRitmoRealISO))
+      + num('Ushuaia voltando ao plano', dataBR(f.dataRitmoPlanoISO))
+      + num(f.folgaPlanoDias >= 0 ? 'Adiantado vs plano' : 'Atrasado vs plano', `${Math.abs(f.folgaPlanoDias)} dias`)
+      + num('Folga até o limite', `${f.folgaLimiteDias} dias`)
+      + num('Seu ritmo real', `${n1(f.ritmoRealKmDia)} km/dia`)
+      + num('Faltam até Ushuaia', `${n0(f.faltamKm)} km`);
+  }
+  return `<section class="folga ${f.semaforo}" aria-label="Folga até Ushuaia">
+    <h3><span class="sinal" aria-hidden="true"></span>Folga até Ushuaia</h3>
+    <p>${esc(f.explicacao)}</p>
+    <div class="nums">${nums}</div>
+    <p class="fonte">${f.temReal
+      ? `Posição pelo ${esc(f.fonte)}: km ${n0(f.kmReal)} em ${dataBR(f.dataReferenciaISO)}, ${f.diasDecorridos} dias desde a saída. Ritmo real conta dias parados.`
+      : 'Sem progresso real registrado ainda: isto é só o plano de referência do cronograma (com os dias parados que você editou).'}
+    Limite seguro: começo de abril de 2028 — Torres del Paine é época boa até março e Ushuaia até abril.</p>
+  </section>`;
+}
+// A aba Cronograma da rota tem um espaço reservado para este cartão.
+function preencherFolga() {
+  const el = document.getElementById('folga-crono');
+  if (el) el.innerHTML = cartaoFolgaHTML();
+}
+
+// ---------- permanência: alerta ----------
+function bannerPermanencia() {
+  const aberta = entradaAberta(S.fronteiras);
+  if (!aberta) return '';
+  const p = permanencia(aberta, hoje());
+  if (p.nivel === 'ok') return '';
+  const txt = p.nivel === 'vencido'
+    ? `<b>Permanência vencida na ${esc(aberta.pais)}</b> há ${-p.restantes} ${-p.restantes === 1 ? 'dia' : 'dias'} (limite era ${dataBR(p.limiteISO)}). Procure a migração para prorrogar ou saia do país.`
+    : `<b>${p.restantes} ${p.restantes === 1 ? 'dia restante' : 'dias restantes'} na ${esc(aberta.pais)}</b> (limite ${dataBR(p.limiteISO)}). ${p.nivel === 'urgente' ? 'Prorrogue ou planeje a saída agora.' : 'Já vale planejar prorrogação ou saída.'}`;
+  return `<div class="dj-banner ${p.nivel === 'vencido' || p.nivel === 'urgente' ? 'dj-banner-erro' : ''}" role="alert"><span>${txt}</span><button class="dj-btn" data-act="ir-fronteiras">Ver</button></div>`;
+}
+
 // ---------- desenho ----------
 // Cada seção tem seu contêiner no aside; o mapa (Leaflet) fica fora da área
 // re-renderizada, então trocar de seção não destrói nem redesenha o mapa.
 const CONTAINER = { hoje: 'sec-hoje', diario: 'sec-diario', gastos: 'sec-gastos', mais: 'sec-mais' };
 function subAbasDiario() {
-  const abas = [['painel', 'Painel'], ['dias', 'Dias'], ['graficos', 'Gráficos']];
+  const abas = [['painel', 'Painel'], ['dias', 'Dias'], ['graficos', 'Gráficos'], ['fronteiras', 'Fronteiras']];
   return `<div class="dj-chips" role="tablist" aria-label="Seções do diário">${abas.map(([k, nome]) =>
     `<button class="dj-chip" data-act="sub-aba" data-aba="${k}" aria-pressed="${aba === k}">${nome}</button>`).join('')}</div>`;
 }
@@ -629,7 +925,7 @@ function render() {
   if (secao === 'hoje') el.innerHTML = telaHoje();
   else if (secao === 'gastos') el.innerHTML = bannerErro() + telaGastos();
   else if (secao === 'mais') el.innerHTML = bannerErro() + telaMais();
-  else el.innerHTML = subAbasDiario() + (aba === 'dias' ? bannerErro() + telaDias() : aba === 'graficos' ? telaGraficos() : telaPainel());
+  else el.innerHTML = subAbasDiario() + (aba === 'dias' ? bannerErro() + telaDias() : aba === 'graficos' ? telaGraficos() : aba === 'fronteiras' ? bannerErro() + telaFronteiras() : telaPainel());
   el.querySelectorAll('[data-fim]').forEach(e => { e.scrollLeft = e.scrollWidth; });
 }
 let quer = false;
@@ -661,6 +957,25 @@ async function aoClicar(ev) {
       formDia({ data: hoje(), de: info.anterior?.nome || '', para: info.proxima?.nome || '', pais: paisSugerido() });
       break;
     }
+    case 'ir-fronteiras': aba = 'fronteiras'; window.__app?.mostrar('diario'); break;
+    case 'fronteira-nova': formFronteira(); break;
+    case 'fronteira-editar': formFronteira((S.fronteiras || []).find(x => x.id === id) || {}); break;
+    case 'fronteira-saida': formSaidaFronteira(id); break;
+    case 'fronteira-apagar': confirmar('Apagar este registro?', 'O histórico de entrada/saída deste país some do app.', 'Apagar', 'fronteira-apagar-ok', id); break;
+    case 'fronteira-apagar-ok': fecharSheet(); apagarFronteira(id); aviso('Registro apagado.'); break;
+    case 'reserva-toggle': {
+      const atual = (S.reservas || []).find(x => x.id === id);
+      salvarReserva({ id, feito: !atual?.feito, atualizadoEm: new Date().toISOString() });
+      aviso(!atual?.feito ? 'Reserva marcada como feita.' : 'Reserva desmarcada.');
+      break;
+    }
+    case 'mapa-detalhe': mapaDetalhe = +t.dataset.z || ZOOM_COMPLETO; render(); break;
+    case 'mapa-estimar': { const f = FASES_MAPA.find(x => x.id === id); if (f) acaoMapaEstimativa(f); break; }
+    case 'mapa-baixar': { const f = FASES_MAPA.find(x => x.id === id); if (f) acaoMapaBaixar(f); break; }
+    case 'mapa-cancelar': mapaEstado.get(id)?.controller?.abort(); break;
+    case 'mapa-apagar': confirmar('Apagar este mapa baixado?', 'Os tiles desta fase somem do aparelho. Dá para baixar de novo quando tiver internet.', 'Apagar', 'mapa-apagar-ok', id); break;
+    case 'mapa-apagar-ok': fecharSheet(); MapaOffline.apagarPacote(id).then(() => { aviso('Pacote apagado.'); render(); }); break;
+    case 'mapa-usar': rota()?.usarMapaOffline(); window.__app?.mostrar('rota'); aviso('Mapa offline em uso.'); break;
     case 'check-sugestoes': for (const [categoria, texto] of SUGESTOES_CHECKLIST) salvarChecklistItem({ texto, categoria, feito: false }); aviso('Sugestões adicionadas.'); break;
     case 'check-toggle': { const item = (S.checklist || []).find(x => x.id === id); if (item) salvarChecklistItem({ ...item, feito: !item.feito }); break; }
     case 'check-apagar': apagarChecklistItem(id); break;
@@ -707,6 +1022,15 @@ function aoEnviar(ev) {
   else if (id === 'dj-f-gasto') enviarGasto(ev);
   else if (id === 'dj-f-cfg') enviarCfg(ev);
   else if (id === 'dj-f-peca') enviarPeca(ev);
+  else if (id === 'dj-f-fronteira') enviarFronteira(ev);
+  else if (id === 'dj-f-saida') {
+    ev.preventDefault();
+    const saida = ev.target.elements.saida.value;
+    const entrada = (S.fronteiras || []).find(x => x.id === pend?.fronteiraId);
+    if (!entrada || !saida) return;
+    if (saida < entrada.data) { $('#dj-erro').textContent = 'A saída não pode ser antes da entrada.'; return; }
+    fecharSheet(); salvarFronteira({ ...entrada, saida }); aviso(`Saída da ${entrada.pais} registrada.`);
+  }
   else if (id === 'dj-f-check') {
     ev.preventDefault();
     const texto = ev.target.elements.texto.value.trim();
@@ -748,7 +1072,9 @@ export function iniciarDiario() {
   window.addEventListener('pagehide', salvarAgora);
   aoMudar(pedirRender);
   aoErroGravar(() => pedirRender());
-  window.__diario = { voltar, mostrar, render };
+  window.__diario = { voltar, mostrar, render, preencherFolga, irParaMapas, progressoReal };
+  MapaOffline.aoMudarPacotes(() => { if (secao === 'mais') render(); });
+  MapaOffline.usoArmazenamento().then(u => { mapaUso = u; if (secao === 'mais') render(); });
   render();
   carregar().then(render);
 }

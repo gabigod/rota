@@ -197,6 +197,23 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
 .meter{height:8px;border-radius:999px;background:var(--chip);overflow:hidden;margin:6px 0 4px}
 .meter i{display:block;height:100%;background:var(--good);border-radius:999px}
 .cnote{font-size:12px;color:var(--muted);margin:16px 0 0}
+.dias-edit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.dias-edit .step{display:inline-flex;align-items:center;gap:2px}
+.dias-edit .step button{width:38px;height:38px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:18px;cursor:pointer}
+.dias-edit .step b{min-width:64px;text-align:center;font-family:var(--f-mono);font-size:13px}
+.dias-edit .padrao{color:var(--muted);font-size:12px}
+.dias-edit button.reset{border:0;background:none;color:var(--route);font-weight:600;cursor:pointer;padding:6px 2px}
+.folga{border:1px solid var(--line);border-left:4px solid var(--muted);background:var(--card);border-radius:10px;padding:12px 14px;margin:14px 0 4px;font-size:13.5px}
+.folga.verde{border-left-color:var(--good)} .folga.amarelo{border-left-color:var(--warn)} .folga.vermelho{border-left-color:var(--bad)}
+.folga h3{font-family:var(--f-display);font-size:15px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.folga .sinal{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}
+.folga.verde .sinal{background:var(--good)} .folga.amarelo .sinal{background:var(--warn)} .folga.vermelho .sinal{background:var(--bad)}
+.folga p{margin:0 0 8px} .folga .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.folga .num{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.folga .num .l{font-size:11px;color:var(--muted)} .folga .num .v{font-family:var(--f-mono);font-weight:600;font-size:15px}
+.folga .fonte{font-size:12px;color:var(--muted);margin:0}
+.mapa-aviso{position:absolute;left:10px;right:56px;bottom:52px;z-index:1000;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:520px}
+.mapa-aviso button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer;min-height:40px}
 .cnote a{color:var(--ink)}
 
 /* ---------- app unificado: navegação, seções, fases, bottom sheet ---------- */
@@ -301,6 +318,7 @@ body:not([data-secao="rota"]) .ufbar{display:none}
       <button class="zbtn" id="zout" aria-label="Afastar">−</button>
       <button class="zbtn" id="zfit" aria-label="Enquadrar a rota" title="Enquadrar">⤢</button>
     </div>
+    <div class="mapa-aviso" id="mapa-aviso" hidden></div>
     <div class="legend"><span><i></i>Rota</span><span><i class="d"></i>Bate-volta</span><span id="lg-opc"><i class="o"></i>Desvio opcional</span><span><i class="b"></i>Barco</span><span id="lg-aprox"><i class="a"></i>Aproximado</span><span id="lg-prog" hidden><i class="f"></i>Já pedalado</span></div>
   </div>
 
@@ -415,14 +433,35 @@ const cfg = {start: '2027-01-20', pace: 60, rest: 0.6, stay: 'main'};
 try { const sv = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (sv) Object.assign(cfg, sv); } catch (e) {}
 cfg.rest = 0.6; if (!['main', 'all', 'none'].includes(cfg.stay)) cfg.stay = 'main';
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} };
+if (!cfg.paradas || typeof cfg.paradas !== 'object' || Array.isArray(cfg.paradas)) cfg.paradas = {};
+// Dias parados editados por parada (cfg.paradas[id]): mandam no cronograma e
+// vão no backup. Sem edição, vale o padrão de sempre. Desvios opcionais
+// ficam fora do cronograma, então não são editáveis aqui.
+const diasEditados = s => {
+  const v = cfg.paradas[s.id];
+  return Number.isFinite(v) && !s.opcional ? Math.max(0, Math.min(60, Math.round(v))) : null;
+};
 // Sem hotel não há por que ficar mais de 1 dia numa cidade: parada comum vale no máximo 1 dia.
 // Bate-voltas e passeios (lateral/opcional) seguem usando os dias sugeridos (60%).
-const restOf = s => {
+const restOfPadrao = s => {
   if (s.lateral || s.opcional) return Math.round((s.dias || 0) * cfg.rest);
   if (cfg.stay === 'none') return 0;
   return (s.dias || 0) >= (cfg.stay === 'all' ? 1 : 2) ? 1 : 0;
 };
-const latDays = s => Math.max(restOf(s), Math.ceil((s.km_extra || 0) / cfg.pace));
+const restOf = s => { const e = diasEditados(s); return e != null ? e : restOfPadrao(s); };
+const latDays = s => {
+  const e = diasEditados(s);
+  return e != null ? e : Math.max(restOfPadrao(s), Math.ceil((s.km_extra || 0) / cfg.pace));
+};
+function definirDiasParados(id, dias) {
+  const s = byId[id];
+  if (!s || s.opcional) return;
+  if (dias == null) delete cfg.paradas[id];
+  else cfg.paradas[id] = Math.max(0, Math.min(60, Math.round(dias)));
+  saveCfg(); computeSchedule(); renderHeader(); renderList();
+  if (tab === 'crono') renderCrono();
+  window.__diario?.render?.();
+}
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MESL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 function parseISO(t) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : Date.UTC(2027, 0, 20); }
@@ -442,7 +481,7 @@ function computeSchedule() {
     if (s.opcional) { at[s.id] = at[s.de] != null ? at[s.de] : day; continue; }
     if (s.lateral) {
       close();
-      const add = Math.max(r, Math.ceil((s.km_extra || 0) / pace));
+      const add = latDays(s);
       at[s.id] = day;
       if (s.km_extra && add) for (let k = 0; k < add; k++) kmDay[day + k] = (kmDay[day + k] || 0) + s.km_extra / add;
       day += add; rest += add;
@@ -538,6 +577,7 @@ const BASES = {
     : [{url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opt: {maxZoom: 17, maxNativeZoom: 17, attribution: 'Esri, HERE, Garmin, OpenStreetMap'}}]},
   relevo: {nome: 'Relevo', layers: () => [{url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', opt: {subdomains: 'abc', maxZoom: 17, attribution: '© OpenStreetMap · OpenTopoMap'}}]},
   sat: {nome: 'Satélite', layers: () => [{url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opt: {maxNativeZoom: 17, maxZoom: 17, attribution: 'Esri, Maxar, Earthstar'}}]},
+  offline: {nome: 'Offline (baixado)'},
   off: {nome: 'Sem internet'}
 };
 let base = 'ciclo', cyc = false;
@@ -561,8 +601,10 @@ const rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const routeLL = DATA.linha.map(l => l.map(ll));
 const routeBounds = () => L.latLngBounds(routeLL.flat());
 
+let offlineTemPacotes = false;
+const semTiles = () => base === 'off' || (base === 'offline' && !offlineTemPacotes);
 function polyStyle(f) {
-  const c = colors(), off = base === 'off', sg = f.properties.sigla;
+  const c = colors(), off = semTiles(), sg = f.properties.sigla;
   if (!sg) return {color: c.stroke, weight: .8, opacity: off ? 1 : 0, fillColor: c.land, fillOpacity: off ? .7 : 0};
   const rota = ROUTE_UF.has(sg), cur = sg === scope;
   return {color: cur ? c.muted : c.stroke, weight: cur ? 2 : .8, opacity: off || cur ? 1 : .55,
@@ -642,22 +684,54 @@ function paintRoute() {
   faseLines.forEach(l => l.setStyle({color: corFase(l._fase)}));
   townM.forEach(t => t.setStyle({color: c.halo, fillColor: c.muted}));
 }
+let baseAntesOfflineAuto = null;
 function setBase(k, keep) {
   base = k;
-  if (!keep) { try { localStorage.setItem(LS_BASE, k); } catch (e) {} }
+  if (!keep) { baseAntesOfflineAuto = null; try { localStorage.setItem(LS_BASE, k); } catch (e) {} }
   if (baseLayer) { map.removeLayer(baseLayer); baseLayer = null; }
-  if (k !== 'off') {
-    baseLayer = L.layerGroup(BASES[k].layers().map(l => L.tileLayer(l.url, Object.assign({keepBuffer: 3, updateWhenZooming: false, updateWhenIdle: true}, l.opt)))).addTo(map);
-    baseLayer.eachLayer(l => l.bringToBack());
+  const aviso = document.getElementById('mapa-aviso');
+  if (k === 'offline') {
+    // Tiles vetoriais baixados por fase (Mais › Mapas offline), lidos do
+    // aparelho pelo módulo do mapa offline. Sem pacote, cai no vetorial.
+    const camada = window.__mapaOffline?.criarCamada?.(L, isDark());
+    offlineTemPacotes = !!camada;
+    if (camada) { baseLayer = camada.addTo(map); baseLayer.eachLayer?.(l => l.bringToBack?.()); }
+    if (aviso) {
+      aviso.hidden = offlineTemPacotes;
+      if (!offlineTemPacotes) aviso.innerHTML = `<span>Nenhum mapa baixado ainda. Baixe as fases da rota para usar sem internet.</span><button data-ir-mapas="1">Baixar mapas</button>`;
+    }
+  } else {
+    offlineTemPacotes = false;
+    if (aviso) aviso.hidden = true;
+    if (k !== 'off') {
+      baseLayer = L.layerGroup(BASES[k].layers().map(l => L.tileLayer(l.url, Object.assign({keepBuffer: 3, updateWhenZooming: false, updateWhenIdle: true}, l.opt)))).addTo(map);
+      baseLayer.eachLayer(l => l.bringToBack());
+    }
   }
-  mapEl.classList.toggle('offline', k === 'off');
+  mapEl.classList.toggle('offline', semTiles());
   styleStates();
   [polyS, polyP].forEach(g => g && g.eachLayer(p => {
-    if (k === 'off') { const d = p.feature; p.bindTooltip(d.properties.sigla || d.properties.nome.toUpperCase(), {permanent: true, direction: 'center', className: 'slabel' + (d.properties.sigla ? '' : ' pais')}); }
+    if (semTiles()) { const d = p.feature; p.bindTooltip(d.properties.sigla || d.properties.nome.toUpperCase(), {permanent: true, direction: 'center', className: 'slabel' + (d.properties.sigla ? '' : ' pais')}); }
     else p.unbindTooltip();
   }));
   renderSwitch();
 }
+/* Sem internet, o mapa troca sozinho para os tiles baixados (se houver) e
+   volta ao mapa online quando a conexão retorna — a menos que você troque
+   o tipo de mapa na mão. */
+function autoOffline() {
+  if (!map || base === 'offline' || base === 'off') return;
+  if (!window.__mapaOffline?.temPacotes?.()) return;
+  baseAntesOfflineAuto = base;
+  setBase('offline', true);
+}
+addEventListener('offline', autoOffline);
+addEventListener('online', () => {
+  if (baseAntesOfflineAuto && base === 'offline') { const b = baseAntesOfflineAuto; baseAntesOfflineAuto = null; setBase(b, true); }
+});
+document.getElementById('mapa-aviso').addEventListener('click', ev => {
+  if (ev.target.closest('[data-ir-mapas]')) { window.__app?.mostrar('mais'); window.__diario?.irParaMapas?.(); }
+});
 function setCyc(on) {
   cyc = on;
   try { localStorage.setItem(LS_CYC, on ? '1' : '0'); } catch (e) {}
@@ -718,6 +792,7 @@ function layout() {
   paintRoute(); updateProgress();
   map.on('moveend', refreshLabels);
   setBase(base, true); setCyc(cyc);
+  if (!navigator.onLine) autoOffline();
   new ResizeObserver(() => map.invalidateSize()).observe(mapEl);
   const recolor = () => { C = null; paintRoute(); styleStates(); drawStops(); setBase(base, true); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
@@ -938,8 +1013,15 @@ function renderList() {
       const caminho = ce && ce.cidades ? `<p class="caminho"><b>No caminho até aqui</b> (${fmt1(ce.km)} km): ${ce.cidades.length ? ce.cidades.map(c => `${c[0]} <span class="num">km ${c[1]}</span>`).join(' · ') : 'nenhuma cidade no mapa'}. Maior trecho sem cidade: <b>${ce.gap} km</b>, ${ce.rios ? 'mas há riachos de degelo o tempo todo: leve <b>2–3 L e o filtro</b> e reabasteça no caminho' : `leve <b>${aguaTxt(ce)}</b> de água${ce.pernoite ? ' e prepare-se para acampar no meio' : ''}`}.</p>` : '';
       const pv = prevOf(s);
       const ep = epocaOf(s);
+      const ed = diasEditados(s);
+      const diasAtual = isLat ? latDays(s) : restOf(s);
+      const diasPadrao = isLat ? Math.max(restOfPadrao(s), Math.ceil((s.km_extra || 0) / cfg.pace)) : restOfPadrao(s);
+      const stepper = opc ? '' : `<div class="dias-edit"><span><b>Dias parados aqui</b> no cronograma</span>
+        <span class="step"><button data-dias-menos="${s.id}" aria-label="Um dia a menos em ${s.nome}">−</button><b>${diasAtual} ${diasAtual === 1 ? 'dia' : 'dias'}</b><button data-dias-mais="${s.id}" aria-label="Um dia a mais em ${s.nome}">+</button></span>
+        <span class="padrao">${ed != null ? `editado por você · padrão: ${diasPadrao}` : 'padrão do cronograma'}</span>
+        ${ed != null ? `<button class="reset" data-dias-reset="${s.id}">voltar ao padrão</button>` : ''}</div>`;
       card = `<div class="card">
-        ${arteParada(s)}${caminho}${dayPlan(ce)}<p>${s.resumo}</p>${apoioParada(s)}
+        ${arteParada(s)}${caminho}${dayPlan(ce)}${stepper}<p>${s.resumo}</p>${apoioParada(s)}
         <ul>${s.fazer.map(f => `<li>${f}</li>`).join('')}</ul>
         <div class="dica">${s.dica}</div>
         ${opc ? `<p class="caminho"><b>${s.variante ? 'Variante opcional' : 'Desvio opcional'}:</b> fica fora do cronograma e da conta de km.${s.barco ? ' <b>Tem barco no caminho</b> — confirme horários e se levam a bike.' : ''} Se fizer, a viagem fica uns <b>${r} ${r > 1 ? 'dias' : 'dia'}</b> mais longa.${s.coord_aprox ? ' Coordenada aproximada (entrada/acesso, não o atrativo em si).' : ''} A linha tracejada no mapa é só a direção do desvio, não o traçado da estrada.</p>` : ''}
@@ -963,6 +1045,14 @@ function renderList() {
     <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem cidade, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. O valor mostrado é o real, sem teto: trecho de 300 km sem cidade pede uns 24 L — leve em garrafas e bolsas, ou divida o trecho. Só cidades e vilas conhecidas entram na conta; postos de gasolina, fazendas e povoados pequenos não, então na prática costuma ter mais apoio. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
 }
 list.addEventListener('click', ev => {
+  const dm = ev.target.closest('[data-dias-menos],[data-dias-mais],[data-dias-reset]');
+  if (dm) {
+    const id = dm.dataset.diasMenos || dm.dataset.diasMais || dm.dataset.diasReset;
+    const s = byId[id];
+    if (dm.dataset.diasReset) definirDiasParados(id, null);
+    else definirDiasParados(id, (s.lateral ? latDays(s) : restOf(s)) + (dm.dataset.diasMais ? 1 : -1));
+    return;
+  }
   const d = ev.target.closest('[data-done]');
   if (d) { const id = d.dataset.done; done.has(id) ? done.delete(id) : done.add(id); saveDone(); renderList(); drawStops(); updateProgress(); return; }
   const r = ev.target.closest('.row');
@@ -1082,6 +1172,11 @@ function renderCrono() {
     ['Parado e passeios', fmt(SCH.rest) + ' dias', SCH.boat ? '+ ' + SCH.boat + ' de barco' : 'inclui os bate-voltas'],
   ];
   let h = `<div class="tiles">${tiles.map(t => `<div class="tile"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('')}</div>`;
+  h += `<div id="folga-crono"></div>`;
+  const editadas = Object.entries(cfg.paradas).filter(([id]) => byId[id] && !byId[id].opcional);
+  if (editadas.length) {
+    h += `<div class="alerta ok"><b>Dias parados editados por você:</b> ${editadas.map(([id, d]) => `${byId[id].nome} (${d} ${d === 1 ? 'dia' : 'dias'})`).join(' · ')}. <button class="lk" data-dias-reset-todas="1">voltar tudo ao padrão</button></div>`;
+  }
   h += `<div class="alerta ${bad.length ? '' : 'ok'}">${bad.length ? '⚠' : '✓'} <b>${eps.length - bad.length} de ${eps.length}</b> lugares que dependem da estação caem na época boa.` +
     (bad.length ? `<ul>${bad.map(x => `<li><button class="lk" data-go="${x.s.id}">${x.s.nome}</button>: chega em ${fM(SCH.at[x.s.id])}. ${x.ep.t}.</li>`).join('')}</ul>` : '') + `</div>`;
   h += `<div class="h3">Km pedalados por mês</div><div class="chartbox"><svg id="kmmes" role="img" aria-label="Km pedalados por mês"></svg><div class="tip" id="tip1" hidden></div></div>`;
@@ -1097,11 +1192,19 @@ function renderCrono() {
     }
     h += `<button class="crow ${BIG.has(s.tipo) ? 'k' : ''}" data-go="${s.id}"><span class="cd">${fDs(SCH.at[s.id])}</span><span class="cn">${s.lateral ? '↳ ' : ''}${s.nome}${s.opcional ? ' <small>(opcional)</small>' : chipEpoca(s)}</span></button>`;
   }
-  h += `<p class="cnote">Como calculo: ${cfg.pace} km por dia no plano, e cada 1.000 m de subida conta como 10 km a mais. Como você não dorme em hotel, cada cidade tem no máximo 1 dia parado (por padrão só nas paradas principais); os bate-voltas e passeios usam os dias sugeridos ou o tempo de pedalar ida e volta, e os desvios opcionais não entram. As travessias de barco somam os dias da travessia. É uma estimativa para planejar: muda o ritmo e os descansos para ver o efeito nas épocas.</p>`;
+  h += `<p class="cnote">Como calculo: ${cfg.pace} km por dia no plano, e cada 1.000 m de subida conta como 10 km a mais. Por padrão, cada cidade tem no máximo 1 dia parado (só nas paradas principais); os bate-voltas e passeios usam os dias sugeridos ou o tempo de pedalar ida e volta, e os desvios opcionais não entram. Você pode editar os dias parados de qualquer parada no cartão dela, na aba Paradas — as datas e as épocas recalculam na hora. As travessias de barco somam os dias da travessia.</p>`;
   body.innerHTML = h;
   drawKmMes();
+  window.__diario?.preencherFolga?.();
 }
-document.getElementById('crono').addEventListener('click', ev => { const b = ev.target.closest('[data-go]'); if (b) goTo(b.dataset.go); });
+document.getElementById('crono').addEventListener('click', ev => {
+  if (ev.target.closest('[data-dias-reset-todas]')) {
+    cfg.paradas = {}; saveCfg(); computeSchedule(); renderHeader(); renderList(); renderCrono();
+    window.__diario?.render?.();
+    return;
+  }
+  const b = ev.target.closest('[data-go]'); if (b) goTo(b.dataset.go);
+});
 function drawKmMes() {
   const el = document.getElementById('kmmes'); if (!el) return;
   const tip = document.getElementById('tip1');
@@ -1283,6 +1386,14 @@ window.__rota = {
       if (cfgNovo.start) cfg.start = cfgNovo.start;
       if (cfgNovo.pace) cfg.pace = cfgNovo.pace;
       if (cfgNovo.stay) cfg.stay = cfgNovo.stay;
+      if (cfgNovo.paradas && typeof cfgNovo.paradas === 'object') {
+        cfg.paradas = {};
+        for (const [id, dias] of Object.entries(cfgNovo.paradas)) {
+          if (byId[id] && !byId[id].opcional && Number.isFinite(dias)) {
+            cfg.paradas[id] = Math.max(0, Math.min(60, Math.round(dias)));
+          }
+        }
+      }
       saveCfg(); computeSchedule(); syncCfgInputs();
     }
     renderHeader(); renderList(); drawStops(); updateProgress();
@@ -1294,6 +1405,22 @@ window.__rota = {
     if (tab === 'crono') renderCrono();
   },
   irParaParada: id => goTo(id),
+  // Cronograma atual (com dias editados) para o Diário cruzar com o
+  // progresso real: folga até Ushuaia, datas das reservas e das fronteiras.
+  cronograma() {
+    const iso = n => dAt(n).toISOString().slice(0, 10);
+    return {
+      start: cfg.start, pace: cfg.pace, stay: cfg.stay, total: SCH.total,
+      at: { ...SCH.at },
+      paradas: onroute.map(s => ({ id: s.id, km: s.km })),
+      dataUshuaia: iso(SCH.at.ushuaia), kmUshuaia: byId.ushuaia.km,
+      dataPaine: iso(SCH.at.paine),
+    };
+  },
+  dataDaParada(id) { return SCH.at[id] != null ? dAt(SCH.at[id]).toISOString().slice(0, 10) : null; },
+  baseAtual: () => base,
+  reaplicarBase() { if (map) setBase(base, true); },
+  usarMapaOffline() { if (map && base !== 'offline') setBase('offline'); },
   redimensionar() { if (map) map.invalidateSize(); },
   mostrarPosicao(lat, lon, precisao) {
     if (!map) return;
