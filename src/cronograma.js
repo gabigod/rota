@@ -187,3 +187,179 @@ export function avaliarFolga({ plano, real = null, hojeISO, limiteISO = LIMITE_S
     explicacao,
   };
 }
+
+// ---------- dias por estado e país ----------
+//
+// Atribui cada dia do cronograma ao trecho (uf) onde ele acontece:
+// - dias pedalando: o bloco de pedaladas entre paradas é dividido entre os
+//   trechos cruzados, proporcional ao esforço (km + subida/100) em cada um,
+//   cortando as etapas nas fronteiras pelos km de início de cada trecho;
+// - dias parados e bate-voltas: vão para o trecho da parada;
+// - dias de barco: vão para o trecho de destino da travessia.
+// A soma fecha exatamente com o total do cronograma (597 dias no padrão).
+// Os dias por trecho são fracionários por dentro e arredondados para exibição
+// pelo maior resto, então a soma dos inteiros exibidos continua sendo o total.
+
+export const paisDoTrecho = sigla =>
+  sigla.startsWith('AR') ? 'Argentina'
+  : sigla.startsWith('CL') ? 'Chile'
+  : sigla === 'PEX' ? 'Peru'
+  : sigla === 'BO' ? 'Bolívia'
+  : sigla === 'UY' ? 'Uruguai'
+  : sigla === 'PY' ? 'Paraguai'
+  : 'Brasil';
+
+// UF base agrupando as variantes da rota: BA/BA2/BA3 = BA, PI/PI2 = PI etc.
+export const ufBase = sigla => sigla.replace(/\d+$/, '');
+
+function arredondarMaiorResto(itens, total) {
+  // itens: [{chave, valor}] -> Map chave -> inteiro, somando `total`.
+  const base = itens.map(i => ({ ...i, inteiro: Math.floor(i.valor), resto: i.valor - Math.floor(i.valor) }));
+  let faltam = total - base.reduce((a, i) => a + i.inteiro, 0);
+  const ordem = [...base].sort((a, b) => b.resto - a.resto);
+  for (let k = 0; faltam > 0 && ordem.length; k = (k + 1) % ordem.length) { ordem[k].inteiro++; faltam--; }
+  return new Map(base.map(i => [i.chave, i.inteiro]));
+}
+
+// stops/etapas/ufs: dados/rota.json. cfg igual ao calcularCronograma.
+// Devolve { total, trechos, paises, estadosBR }:
+//   trechos: um por uf, na ordem da viagem, com dias/pedalando/parado/barco
+//            (inteiros), km, entrada/saida (offsets de dia; saida é o dia
+//            seguinte ao último dia no trecho) e datas ISO.
+//   paises:  agrupado por país (todas as passagens somadas), com passagens[]
+//            (entradas separadas, na ordem) e trechos[].
+//   estadosBR: Brasil agrupado por UF base, com trechos[] de cada passagem.
+export function diasPorRegiao(stops, etapas, ufs, cfg) {
+  const etapaPara = Object.fromEntries(etapas.map(e => [e.para, e]));
+  const porId = Object.fromEntries(stops.map(s => [s.id, s]));
+  const pace = cfg.pace || 60;
+  const day0 = parseISO(cfg.start) ?? parseISO('2027-01-20');
+  const seg = new Map(ufs.map((u, i) => [u.sigla, {
+    sigla: u.sigla, nome: u.nome, pais: paisDoTrecho(u.sigla), uf: ufBase(u.sigla),
+    ordem: i, km: u.km, de: u.de, ate: u.ate,
+    pedalando: 0, parado: 0, barco: 0, entrada: null, saida: null,
+  }]));
+  const tocar = (sigla, tipo, dias, inicio, fim) => {
+    const s = seg.get(sigla);
+    if (!s || dias <= 0) return;
+    s[tipo] += dias;
+    if (s.entrada == null || inicio < s.entrada) s.entrada = inicio;
+    if (s.saida == null || fim > s.saida) s.saida = fim;
+  };
+  // Último trecho que já começou naquele km (os de/ate são km inteiros e
+  // deixam folgas de 1 km entre trechos vizinhos).
+  const trechoDoKm = km => {
+    let sigla = ufs[0].sigla;
+    for (const u of ufs) { if (km >= u.de) sigla = u.sigla; else break; }
+    return sigla;
+  };
+
+  let day = 0, acc = 0, pendente = []; // pendente: [{sigla, esforco}]
+  const close = () => {
+    if (acc <= 0) return;
+    const rd = Math.max(1, Math.ceil(acc / pace - 0.1));
+    let cursor = day;
+    for (const p of pendente) {
+      const dias = rd * p.esforco / acc;
+      tocar(p.sigla, 'pedalando', dias, cursor, cursor + dias);
+      cursor += dias;
+    }
+    day += rd; acc = 0; pendente = [];
+  };
+  for (const s of stops) {
+    if (s.opcional) continue;
+    if (s.lateral) {
+      close();
+      const add = diasLateralDe(s, cfg);
+      tocar(s.uf, 'parado', add, day, day + add);
+      day += add;
+      continue;
+    }
+    const e = etapaPara[s.id];
+    if (e) {
+      if (e.barco) {
+        close();
+        if (e.barco.dias > 0) tocar(s.uf, 'barco', e.barco.dias, day, day + e.barco.dias);
+        day += e.barco.dias;
+      }
+      const esforco = e.km + (e.subida || 0) / 100;
+      const de = porId[e.de];
+      if (esforco > 0 && de && s.km > de.km) {
+        const cortes = [de.km, ...ufs.map(u => u.de).filter(km => km > de.km && km < s.km), s.km];
+        for (let i = 1; i < cortes.length; i++) {
+          const a = cortes[i - 1], b = cortes[i];
+          pendente.push({ sigla: trechoDoKm((a + b) / 2), esforco: esforco * (b - a) / (s.km - de.km) });
+        }
+      } else if (esforco > 0) {
+        pendente.push({ sigla: s.uf, esforco });
+      }
+      acc += esforco;
+    }
+    const r = diasParadosDe(s, cfg);
+    if (r > 0) { close(); tocar(s.uf, 'parado', r, day, day + r); day += r; }
+  }
+  close();
+  const total = day;
+
+  const trechos = [...seg.values()].sort((a, b) => a.ordem - b.ordem);
+  const inteiros = arredondarMaiorResto(
+    trechos.map(t => ({ chave: t.sigla, valor: t.pedalando + t.parado + t.barco })), total);
+  for (const t of trechos) {
+    t.diasFrac = t.pedalando + t.parado + t.barco;
+    t.dias = inteiros.get(t.sigla) ?? 0;
+    t.barco = Math.round(t.barco);
+    t.pedalando = Math.max(0, Math.min(t.dias - t.barco, Math.round(t.pedalando)));
+    t.parado = Math.max(0, t.dias - t.pedalando - t.barco);
+    t.entrada = t.entrada == null ? null : Math.floor(t.entrada);
+    t.saida = t.saida == null ? null : Math.ceil(t.saida);
+    t.dataEntrada = t.entrada == null ? null : isoDe(day0 + t.entrada * DIA);
+    t.dataSaida = t.saida == null ? null : isoDe(day0 + t.saida * DIA);
+    delete t.de; delete t.ate;
+  }
+
+  const agrupar = (lista, chaveDe, nomeDe) => {
+    const grupos = new Map();
+    for (const t of lista) {
+      const chave = chaveDe(t);
+      if (!grupos.has(chave)) {
+        grupos.set(chave, {
+          chave, nome: nomeDe(t), ordem: t.ordem, dias: 0, pedalando: 0, parado: 0,
+          barco: 0, km: 0, entrada: t.entrada, saida: t.saida, trechos: [],
+        });
+      }
+      const g = grupos.get(chave);
+      g.dias += t.dias; g.pedalando += t.pedalando; g.parado += t.parado;
+      g.barco += t.barco; g.km += t.km; g.trechos.push(t);
+      if (t.entrada != null && (g.entrada == null || t.entrada < g.entrada)) g.entrada = t.entrada;
+      if (t.saida != null && (g.saida == null || t.saida > g.saida)) g.saida = t.saida;
+    }
+    const out = [...grupos.values()].sort((a, b) => a.ordem - b.ordem);
+    for (const g of out) {
+      g.dataEntrada = g.entrada == null ? null : isoDe(day0 + g.entrada * DIA);
+      g.dataSaida = g.saida == null ? null : isoDe(day0 + g.saida * DIA);
+    }
+    return out;
+  };
+
+  // Passagens: trechos consecutivos do mesmo país viram uma entrada só.
+  const passagensDe = pais => {
+    const lista = [];
+    for (const t of trechos) {
+      if (t.pais !== pais) continue;
+      const ultima = lista[lista.length - 1];
+      const anterior = trechos[t.ordem - 1];
+      if (ultima && anterior && anterior.pais === pais) ultima.trechos.push(t);
+      else lista.push({ trechos: [t] });
+    }
+    return lista.map(p => {
+      const g = agrupar(p.trechos, () => pais, () => pais)[0];
+      return { ...g, nome: p.trechos.length === 1 ? p.trechos[0].nome : pais };
+    });
+  };
+
+  const paises = agrupar(trechos, t => t.pais, t => t.pais)
+    .map(p => ({ ...p, passagens: passagensDe(p.nome) }));
+  const estadosBR = agrupar(trechos.filter(t => t.pais === 'Brasil'), t => t.uf,
+    t => t.nome.replace(/ \(.*\)$/, ''));
+  return { total, trechos, paises, estadosBR };
+}

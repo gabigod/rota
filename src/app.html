@@ -212,6 +212,29 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
 .folga .num{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 .folga .num .l{font-size:11px;color:var(--muted)} .folga .num .v{font-family:var(--f-mono);font-weight:600;font-size:15px}
 .folga .fonte{font-size:12px;color:var(--muted);margin:0}
+/* dias por estado e país (aba Cronograma) */
+.dreg-ord{display:flex;gap:4px;background:var(--chip);border-radius:999px;padding:3px;margin:8px 0 10px;width:max-content;max-width:100%}
+.dreg-ord button{border:1px solid transparent;background:none;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;min-height:36px}
+.dreg-ord button[aria-pressed="true"]{background:var(--pill);color:var(--pill-ink);border-color:var(--line)}
+.dreg{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.dreg .top{display:flex;align-items:baseline;gap:8px}
+.dreg .nome{font-family:var(--f-display);font-weight:700;font-size:15.5px;flex:1;min-width:0}
+.dreg .dias{font-family:var(--f-mono);font-weight:600;font-size:17px;white-space:nowrap}
+.dreg .dias small{font-size:11.5px;color:var(--muted);font-weight:400}
+.dreg .barra{height:8px;border-radius:999px;background:var(--chip);overflow:hidden;margin:7px 0 6px}
+.dreg .barra i{display:block;height:100%;border-radius:999px;background:var(--bar)}
+.dreg .meta{font-size:12.5px;color:var(--muted)}
+.dreg .meta b{color:var(--ink);font-weight:600}
+.dreg details{margin-top:6px}
+.dreg summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--route);padding:4px 0;min-height:32px}
+.dreg .linha{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
+.dreg .linha .n{flex:1;min-width:0}
+.dreg .linha .n small{display:block;color:var(--muted);font-size:11.5px}
+.dreg .linha .d{font-family:var(--f-mono);font-weight:600;white-space:nowrap}
+.dreg .linha .mini{flex:none;width:64px;height:6px;border-radius:999px;background:var(--chip);overflow:hidden;align-self:center}
+.dreg .linha .mini i{display:block;height:100%;background:var(--side);border-radius:999px}
+.dreg .limite{color:var(--warn);font-weight:600}
+.dreg .limite.estoura{color:var(--bad)}
 .mapa-aviso{position:absolute;left:10px;right:56px;bottom:52px;z-index:1000;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:520px}
 .mapa-aviso button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer;min-height:40px}
 .cnote a{color:var(--ink)}
@@ -1150,6 +1173,163 @@ function showTip(tip, x, y, strong, rest) {
   tip.style.top = y + 'px';
 }
 
+/* ---------- dias por estado e país ----------
+   Espelho do diasPorRegiao de src/cronograma.js (testado lá): cada dia do
+   cronograma vai para o trecho onde acontece — pedalando dividido pelo
+   esforço nos trechos cruzados, parado/bate-volta no trecho da parada e
+   barco no trecho de destino. A soma fecha com o total do cronograma. */
+let diasOrdem = 'viagem';
+function diasPorRegiaoApp() {
+  const seg = new Map(UFS.map((u, i) => [u.sigla, {
+    sigla: u.sigla, nome: u.nome, pais: paisOf(u.sigla), uf: u.sigla.replace(/\d+$/, ''),
+    ordem: i, km: u.km, pedalando: 0, parado: 0, barco: 0, entrada: null, saida: null,
+  }]));
+  const tocar = (sigla, tipo, dias, ini, fim) => {
+    const t = seg.get(sigla);
+    if (!t || dias <= 0) return;
+    t[tipo] += dias;
+    if (t.entrada == null || ini < t.entrada) t.entrada = ini;
+    if (t.saida == null || fim > t.saida) t.saida = fim;
+  };
+  const trechoDoKm = km => {
+    let sigla = UFS[0].sigla;
+    for (const u of UFS) { if (km >= u.de) sigla = u.sigla; else break; }
+    return sigla;
+  };
+  let day = 0, acc = 0, pendente = [];
+  const close = () => {
+    if (acc <= 0) return;
+    const rd = Math.max(1, Math.ceil(acc / cfg.pace - 0.1));
+    let cursor = day;
+    for (const p of pendente) {
+      const dias = rd * p.esforco / acc;
+      tocar(p.sigla, 'pedalando', dias, cursor, cursor + dias);
+      cursor += dias;
+    }
+    day += rd; acc = 0; pendente = [];
+  };
+  for (const s of stops) {
+    if (s.opcional) continue;
+    if (s.lateral) {
+      close();
+      const add = latDays(s);
+      tocar(s.uf, 'parado', add, day, day + add);
+      day += add;
+      continue;
+    }
+    const e = etapaPara[s.id];
+    if (e) {
+      if (e.barco) {
+        close();
+        if (e.barco.dias > 0) tocar(s.uf, 'barco', e.barco.dias, day, day + e.barco.dias);
+        day += e.barco.dias;
+      }
+      const esforco = e.km + (e.subida || 0) / 100;
+      const de = byId[e.de];
+      if (esforco > 0 && de && s.km > de.km) {
+        const cortes = [de.km, ...UFS.map(u => u.de).filter(km => km > de.km && km < s.km), s.km];
+        for (let i = 1; i < cortes.length; i++) {
+          const a = cortes[i - 1], b = cortes[i];
+          pendente.push({ sigla: trechoDoKm((a + b) / 2), esforco: esforco * (b - a) / (s.km - de.km) });
+        }
+      } else if (esforco > 0) pendente.push({ sigla: s.uf, esforco });
+      acc += esforco;
+    }
+    const r = restOf(s);
+    if (r > 0) { close(); tocar(s.uf, 'parado', r, day, day + r); day += r; }
+  }
+  close();
+  const trechos = [...seg.values()].sort((a, b) => a.ordem - b.ordem);
+  // Inteiros pelo maior resto: a soma exibida continua sendo o total.
+  const frac = t => t.pedalando + t.parado + t.barco;
+  let faltam = day - trechos.reduce((a, t) => a + Math.floor(frac(t)), 0);
+  const porResto = [...trechos].sort((a, b) => (frac(b) % 1) - (frac(a) % 1));
+  trechos.forEach(t => { t.dias = Math.floor(frac(t)); });
+  for (let k = 0; faltam > 0 && porResto.length; k = (k + 1) % porResto.length) { porResto[k].dias++; faltam--; }
+  for (const t of trechos) {
+    t.barco = Math.round(t.barco);
+    t.pedalando = Math.max(0, Math.min(t.dias - t.barco, Math.round(t.pedalando)));
+    t.parado = Math.max(0, t.dias - t.pedalando - t.barco);
+    t.entrada = t.entrada == null ? null : Math.floor(t.entrada);
+    t.saida = t.saida == null ? null : Math.ceil(t.saida);
+  }
+  const agrupar = (lista, chaveDe, nomeDe) => {
+    const grupos = new Map();
+    for (const t of lista) {
+      const chave = chaveDe(t);
+      if (!grupos.has(chave)) grupos.set(chave, {
+        chave, nome: nomeDe(t), ordem: t.ordem, dias: 0, pedalando: 0, parado: 0,
+        barco: 0, km: 0, entrada: t.entrada, saida: t.saida, trechos: [],
+      });
+      const g = grupos.get(chave);
+      g.dias += t.dias; g.pedalando += t.pedalando; g.parado += t.parado;
+      g.barco += t.barco; g.km += t.km; g.trechos.push(t);
+      if (t.entrada != null && (g.entrada == null || t.entrada < g.entrada)) g.entrada = t.entrada;
+      if (t.saida != null && (g.saida == null || t.saida > g.saida)) g.saida = t.saida;
+    }
+    return [...grupos.values()].sort((a, b) => a.ordem - b.ordem);
+  };
+  const passagensDe = pais => {
+    const lista = [];
+    for (const t of trechos) {
+      if (t.pais !== pais) continue;
+      const anterior = trechos[t.ordem - 1];
+      if (lista.length && anterior && anterior.pais === pais) lista[lista.length - 1].trechos.push(t);
+      else lista.push({ trechos: [t] });
+    }
+    return lista.map(p => {
+      const g = agrupar(p.trechos, () => pais, () => pais)[0];
+      return { ...g, nome: p.trechos.length === 1 ? p.trechos[0].nome : pais };
+    });
+  };
+  return {
+    total: day,
+    paises: agrupar(trechos, t => t.pais, t => t.pais).map(p => ({ ...p, passagens: passagensDe(p.nome) })),
+    estadosBR: agrupar(trechos.filter(t => t.pais === 'Brasil'), t => t.uf, t => t.nome.replace(/ \(.*\)$/, '')),
+  };
+}
+function renderDiasRegiao() {
+  const r = diasPorRegiaoApp();
+  const maxPais = Math.max(...r.paises.map(p => p.dias), 1);
+  const paises = diasOrdem === 'dias' ? [...r.paises].sort((a, b) => b.dias - a.dias) : r.paises;
+  const periodo = g => g.entrada == null ? '' : `${fDs(g.entrada)} – ${fDs(g.saida)} ${dAt(g.saida).getUTCFullYear()}`;
+  const meta = g => `<b>${g.pedalando}</b> pedalando · <b>${g.parado}</b> parado${g.barco ? ` · <b>${g.barco}</b> de barco` : ''} · ${fmt(g.km)} km`;
+  const limite = (pais, g) => {
+    if (pais === 'Brasil' || g.dias < 75) return '';
+    return g.dias > 90
+      ? ` <span class="limite estoura">⚠ passa dos 90 dias de permanência</span>`
+      : ` <span class="limite">perto do limite de 90 dias</span>`;
+  };
+  const linha = (nome, g, max, extra) => `<div class="linha"><span class="n">${nome}<small>${g.trechos && g.trechos.length > 1 ? g.trechos.length + ' passagens' : periodo(g)} · ${meta(g)}${extra || ''}</small></span><span class="mini"><i style="width:${Math.max(3, g.dias / max * 100).toFixed(1)}%"></i></span><span class="d">${g.dias} ${g.dias === 1 ? 'dia' : 'dias'}</span></div>`;
+  let h = `<div class="h3">Dias por estado e país</div>`;
+  h += `<p class="cnote" style="margin:0">Estimativa do cronograma atual (${cfg.pace} km/dia, saída em ${fD(0)}): cada dia conta no estado/país onde você estará pedalando, parado ou de barco. Total: <b>${fmt(r.total)} dias</b>. Mudar ritmo, saída ou dias parados recalcula tudo aqui.</p>`;
+  h += `<div class="dreg-ord" role="group" aria-label="Ordem dos países">
+    <button data-dreg-ordem="viagem" aria-pressed="${diasOrdem === 'viagem'}">Ordem da viagem</button>
+    <button data-dreg-ordem="dias" aria-pressed="${diasOrdem === 'dias'}">Mais dias primeiro</button></div>`;
+  for (const p of paises) {
+    h += `<div class="dreg"><div class="top"><span class="nome">${p.nome}</span><span class="dias">${p.dias} <small>dias · ${fmt(p.dias / r.total * 100)}%</small></span></div>`;
+    h += `<div class="barra" role="img" aria-label="${p.nome}: ${p.dias} dias"><i style="width:${Math.max(2, p.dias / maxPais * 100).toFixed(1)}%"></i></div>`;
+    h += `<div class="meta">${meta(p)}${p.passagens.length > 1 ? ` · <b>${p.passagens.length} passagens</b>` : ''}</div>`;
+    if (p.nome === 'Brasil') {
+      const maxEst = Math.max(...r.estadosBR.map(e => e.dias), 1);
+      const estados = diasOrdem === 'dias' ? [...r.estadosBR].sort((a, b) => b.dias - a.dias) : r.estadosBR;
+      h += `<details open><summary>Por estado</summary>` + estados.map(e =>
+        linha(`${e.nome} (${e.chave})`, e, maxEst,
+          e.trechos.length > 1 ? `<br>${e.trechos.map(t => `${t.nome}: ${t.dias} dias (${periodo(t)})`).join(' · ')}` : '')
+      ).join('') + `</details>`;
+    } else if (p.passagens.length > 1 || p.trechos.length > 1) {
+      const maxPas = Math.max(...p.passagens.map(x => x.dias), 1);
+      h += `<details><summary>Passagens e trechos</summary>` + p.passagens.map(x =>
+        linha(x.nome, x, maxPas, limite(p.nome, x))).join('') + `</details>`;
+    } else {
+      h += `<div class="meta">${periodo(p.passagens[0])}${limite(p.nome, p.passagens[0])}</div>`;
+    }
+    h += `</div>`;
+  }
+  h += `<p class="cnote" style="margin-top:2px">No exterior, a permanência como turista é de 90 dias por entrada (prorrogável). A contagem real, a partir do dia em que você cruzar cada fronteira, fica em <b>Diário › Fronteiras</b>.</p>`;
+  return h;
+}
+
 /* ---------- cronograma ---------- */
 const paceSel = document.getElementById('cfg-pace');
 paceSel.innerHTML = Array.from({length: 11}, (_, i) => 50 + i * 5).map(v => `<option value="${v}">${v} km/dia</option>`).join('');
@@ -1173,6 +1353,7 @@ function renderCrono() {
   ];
   let h = `<div class="tiles">${tiles.map(t => `<div class="tile"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('')}</div>`;
   h += `<div id="folga-crono"></div>`;
+  h += renderDiasRegiao();
   const editadas = Object.entries(cfg.paradas).filter(([id]) => byId[id] && !byId[id].opcional);
   if (editadas.length) {
     h += `<div class="alerta ok"><b>Dias parados editados por você:</b> ${editadas.map(([id, d]) => `${byId[id].nome} (${d} ${d === 1 ? 'dia' : 'dias'})`).join(' · ')}. <button class="lk" data-dias-reset-todas="1">voltar tudo ao padrão</button></div>`;
@@ -1198,6 +1379,8 @@ function renderCrono() {
   window.__diario?.preencherFolga?.();
 }
 document.getElementById('crono').addEventListener('click', ev => {
+  const ord = ev.target.closest('[data-dreg-ordem]');
+  if (ord) { diasOrdem = ord.dataset.dregOrdem; renderCrono(); return; }
   if (ev.target.closest('[data-dias-reset-todas]')) {
     cfg.paradas = {}; saveCfg(); computeSchedule(); renderHeader(); renderList(); renderCrono();
     window.__diario?.render?.();

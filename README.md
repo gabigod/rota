@@ -55,6 +55,14 @@ verde (14+ dias de folga), amarelo (menos de 14) ou vermelho (projeção
 depois do limite). Sem progresso registrado, mostra só o plano de
 referência — nada inventado.
 
+A aba **Cronograma** também mostra **Dias por estado e país**: quantos dias
+do plano você passa em cada país (somando todas as passagens, com o detalhe
+de cada entrada e o aviso quando uma passagem se aproxima dos 90 dias de
+permanência) e, no Brasil, em cada estado — agrupando as variantes da rota
+(BA/BA2/BA3 = Bahia, PI/PI2 = Piauí, GO/GO2 = Goiás). Cada dia conta onde
+ele acontece (pedalando, parado ou de barco), então a soma fecha com a
+duração total do cronograma e recalcula com ritmo, saída e dias editados.
+
 ## Fronteiras, permanência e reservas
 
 Em **Diário › Fronteiras**: registre a **entrada em cada país** (data e dias
@@ -162,7 +170,7 @@ cd android && ./gradlew assembleDebug   # precisa do Android SDK/JDK 21
 ```bash
 npm ci
 npm run dev      # servidor local
-npm test         # testes (backup, GPS, água, cronograma/folga, fronteiras, mapa offline)
+npm test         # testes (backup, GPS, água, cronograma/folga, dias por estado/país, fronteiras, mapa offline)
 npm run build    # gera dist/
 node scripts/capturas.mjs        # capturas desktop/celular em capturas/ (precisa do build)
 node scripts/capturas-v2.mjs     # capturas celular das telas novas (-v2; mapas pede internet)
