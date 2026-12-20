@@ -380,13 +380,54 @@ export async function baixarPacote({ fetchRange, plano, bbox, zMin, zMax, metada
   return { blob: new Blob(pacote.partes, { type: 'application/octet-stream' }), bytes: pacote.bytes, numConteudos: pacote.numConteudos };
 }
 
-// fetchRange de verdade (navegador/WebView): Range sobre a URL do build.
-export function fetchRangeHttp(url, signal) {
+// ---------- transporte HTTP ----------
+// O build.protomaps.com responde 206 ao Range, mas SEM
+// Access-Control-Allow-Origin: no WebView do Android o fetch é bloqueado
+// por CORS ("Failed to fetch" no aparelho, dez/2026). No APK, quem chama
+// injeta `httpNativo` (CapacitorHttp, rede nativa, sem CORS); na web fica
+// o fetch normal. httpNativo(url, headers) -> { status, data }, com data
+// em base64 (resposta arraybuffer do CapacitorHttp no Android), ArrayBuffer
+// ou Uint8Array.
+export function base64ParaBytes(b64) {
+  const limpo = String(b64).replace(/\s/g, '');
+  const bin = atob(limpo);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+const erroCancelado = () => new DOMException('Cancelado', 'AbortError');
+const erroRede = () => new Error('Não consegui falar com o servidor de mapas. Confira sua internet e tente de novo.');
+
+// fetchRange de verdade: Range sobre a URL do build, pelo transporte
+// nativo quando injetado (APK) ou pelo fetch (web).
+export function fetchRangeHttp(url, signal, httpNativo = null) {
   return async (offset, length) => {
-    const r = await fetch(url, { headers: { Range: `bytes=${offset}-${offset + length - 1}` }, signal });
-    if (r.status !== 206 && !r.ok) throw new Error(`O servidor de mapas respondeu ${r.status}.`);
-    const bytes = new Uint8Array(await r.arrayBuffer());
-    if (r.status === 200 && bytes.length > length) {
+    if (signal?.aborted) throw erroCancelado();
+    const headers = { Range: `bytes=${offset}-${offset + length - 1}` };
+    let status, bytes;
+    try {
+      if (httpNativo) {
+        const r = await httpNativo(url, headers);
+        // CapacitorHttp não cancela no meio: se cancelou durante, descarta.
+        if (signal?.aborted) throw erroCancelado();
+        status = r.status;
+        bytes = typeof r.data === 'string' ? base64ParaBytes(r.data)
+          : r.data instanceof Uint8Array ? r.data
+          : new Uint8Array(r.data);
+      } else {
+        const r = await fetch(url, { headers, signal });
+        status = r.status;
+        bytes = new Uint8Array(await r.arrayBuffer());
+      }
+    } catch (e) {
+      if (e?.name === 'AbortError') throw e;
+      throw erroRede();
+    }
+    if (status !== 206 && (status < 200 || status >= 300)) {
+      throw new Error(`O servidor de mapas respondeu ${status}. Tente de novo daqui a pouco.`);
+    }
+    if (status === 200 && bytes.length > length) {
       // servidor ignorou o Range: recorta localmente (só acontece no começo)
       return bytes.subarray(offset, offset + length);
     }
@@ -399,7 +440,13 @@ export const urlDoBuild = chave => `https://build.protomaps.com/${chave}`;
 
 // Descobre o build diário mais recente do Protomaps.
 export async function buildMaisRecente(fetchFn = fetch) {
-  const r = await fetchFn(URL_BUILDS);
+  let r;
+  try {
+    r = await fetchFn(URL_BUILDS);
+  } catch (e) {
+    if (e?.name === 'AbortError') throw e;
+    throw erroRede();
+  }
   if (!r.ok) throw new Error('Não consegui descobrir o mapa mais recente do Protomaps.');
   const builds = await r.json();
   const ultimo = builds[builds.length - 1];

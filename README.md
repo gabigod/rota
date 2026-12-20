@@ -98,7 +98,9 @@ preto de verdade.
 
 A fonte é o **Protomaps** (dados OpenStreetMap em PMTiles): o app extrai o
 corredor do build diário deles com requisições Range — o fluxo documentado
-para isso — e guarda um arquivo PMTiles por fase no aparelho. Nada de baixar
+para isso — e guarda um arquivo PMTiles por fase no aparelho. No APK os
+Range vão pela rede nativa (CapacitorHttp), porque o servidor do Protomaps
+não manda CORS e o fetch do WebView seria bloqueado; na web, fetch normal. Nada de baixar
 tiles em massa dos servidores do OpenStreetMap/CARTO: a política de uso
 deles proíbe prefetch/offline, então os mapas online continuam só para
 visualização. Limites honestos: fora do corredor (uns ±3–7 km da linha no

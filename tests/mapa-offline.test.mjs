@@ -5,6 +5,7 @@ import { PMTiles } from 'pmtiles';
 import {
   zxyToTileId, corredorTiles, parseHeader, parseDirectory, serializeDirectory,
   planejarExtracao, baixarPacote, montarPacote, FASES_MAPA, faixaKmDaFase,
+  fetchRangeHttp, base64ParaBytes, buildMaisRecente,
 } from '../src/mapa-offline.js';
 import { readFileSync } from 'node:fs';
 
@@ -142,4 +143,57 @@ test('montarPacote junta ids consecutivos com o mesmo conteúdo (run)', () => {
   assert.equal(numConteudos, 1);
   assert.equal(numEntradas, 2); // run de 2 + 1
   assert.ok(partes.length >= 4);
+});
+
+// Regressão dez/2026: no APK o fetch do WebView era bloqueado por CORS
+// (build.protomaps.com sem Access-Control-Allow-Origin) e o download
+// morria com "Failed to fetch". No nativo, o Range vai pelo CapacitorHttp,
+// que devolve arraybuffer em base64.
+test('transporte nativo: Range pelo http injetado, base64 decodificado', async () => {
+  const esperado = new Uint8Array([0, 1, 2, 250, 251, 252, 80, 77]); // inclui bytes altos
+  let urlVista, headersVistos;
+  const httpNativo = async (url, headers) => {
+    urlVista = url; headersVistos = headers;
+    // base64 com quebra de linha, como o Base64.DEFAULT do Android
+    return { status: 206, data: Buffer.from(esperado).toString('base64').replace(/(.{4})/g, '$1\n') };
+  };
+  const fetchRange = fetchRangeHttp('https://build.protomaps.com/x.pmtiles', null, httpNativo);
+  assert.deepEqual(await fetchRange(100, esperado.length), esperado);
+  assert.equal(urlVista, 'https://build.protomaps.com/x.pmtiles');
+  assert.equal(headersVistos.Range, `bytes=100-${100 + esperado.length - 1}`);
+});
+
+test('transporte nativo: status de erro vira mensagem em português', async () => {
+  const fetchRange = fetchRangeHttp('https://x', null, async () => ({ status: 503, data: '' }));
+  await assert.rejects(fetchRange(0, 10), /servidor de mapas respondeu 503/);
+});
+
+test('falha de rede não vaza "Failed to fetch" cru', async () => {
+  const fetchRange = fetchRangeHttp('https://x', null, async () => { throw new TypeError('Failed to fetch'); });
+  await assert.rejects(fetchRange(0, 10), e => {
+    assert.match(e.message, /Confira sua internet/);
+    assert.doesNotMatch(e.message, /Failed to fetch/);
+    return true;
+  });
+  await assert.rejects(
+    buildMaisRecente(async () => { throw new TypeError('Failed to fetch'); }),
+    /Confira sua internet/,
+  );
+});
+
+test('cancelamento: antes e durante o transporte nativo', async () => {
+  const c1 = new AbortController(); c1.abort();
+  const f1 = fetchRangeHttp('https://x', c1.signal, async () => ({ status: 206, data: '' }));
+  await assert.rejects(f1(0, 10), e => e.name === 'AbortError');
+
+  const c2 = new AbortController();
+  const f2 = fetchRangeHttp('https://x', c2.signal, async () => {
+    c2.abort(); // cancelou enquanto baixava: resultado é descartado
+    return { status: 206, data: Buffer.from([1, 2, 3]).toString('base64') };
+  });
+  await assert.rejects(f2(0, 3), e => e.name === 'AbortError');
+});
+
+test('base64ParaBytes ignora espaços e quebras de linha', () => {
+  assert.deepEqual(base64ParaBytes('UE1U\n aWxl\r\ncw=='), new TextEncoder().encode('PMTiles'));
 });

@@ -7,6 +7,7 @@
 // que o mapa da rota (src/app.html) usa para trocar a base para "Offline".
 import { PMTiles } from 'pmtiles';
 import { leafletLayer } from 'protomaps-leaflet';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import {
   FASES_MAPA, faixaKmDaFase, corredorTiles, planejarExtracao, baixarPacote,
   fetchRangeHttp, buildMaisRecente, ZOOM_MIN,
@@ -88,6 +89,17 @@ export async function usoArmazenamento() {
 const planos = new Map(); // `${faseId}:${zMax}` -> { plano, corredor, build }
 let buildCache = null;
 
+// No APK, os Range vão pela rede nativa (CapacitorHttp): o servidor do
+// Protomaps não manda CORS e o fetch do WebView é bloqueado. Na web, null
+// = fetch normal. Timeout de leitura generoso: grupo de até 8 MB em
+// internet lenta de estrada.
+const httpNativo = Capacitor.isNativePlatform()
+  ? (url, headers) => CapacitorHttp.get({
+      url, headers, responseType: 'arraybuffer',
+      connectTimeout: 30000, readTimeout: 300000,
+    })
+  : null;
+
 async function preparar(fase, zMax, { signal, aoProgresso } = {}) {
   const chave = `${fase.id}:${zMax}`;
   if (planos.has(chave)) return planos.get(chave);
@@ -97,7 +109,7 @@ async function preparar(fase, zMax, { signal, aoProgresso } = {}) {
   const [kmA, kmB] = faixaKmDaFase(fase, dados.ufs);
   const corredor = corredorTiles(dados.perfil, kmA, kmB, { zMin: ZOOM_MIN, zMax });
   const plano = await planejarExtracao({
-    fetchRange: fetchRangeHttp(buildCache.url, signal),
+    fetchRange: fetchRangeHttp(buildCache.url, signal, httpNativo),
     ids: corredor.ids, signal, aoProgresso,
   });
   const pronto = { plano, corredor, build: buildCache, kmA, kmB };
@@ -119,7 +131,7 @@ export async function estimarFase(fase, zMax, opcoes = {}) {
 export async function baixarFase(fase, zMax, { signal, aoProgresso } = {}) {
   const { plano, corredor, build, kmA, kmB } = await preparar(fase, zMax, { signal, aoProgresso });
   const { blob, bytes } = await baixarPacote({
-    fetchRange: fetchRangeHttp(build.url, signal),
+    fetchRange: fetchRangeHttp(build.url, signal, httpNativo),
     plano,
     bbox: corredor.bbox,
     zMin: ZOOM_MIN,
