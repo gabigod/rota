@@ -137,9 +137,15 @@ tiver mais de 30 dias (ou nunca tiver sido feito), o painel avisa.
   Lago Puelo, Grutas del Palacio, Prudentópolis, Cananéia/Cardoso e Ilha do
   Mel como variantes com barco, Laguna Blanca) são opcionais: ficam fora dos
   totais e do cronograma, com linha tracejada aproximada até o atrativo.
-- A água agora mostra o **valor real** de cada etapa, sem o teto visual de
-  10 L (no trecho mais seco são ~24 L). Trechos aproximados e estimativas
-  continuam marcados como tal.
+- **Apoios**: toda cidade, vila e povoado do OpenStreetMap a até 5 km da
+  rota (povoado: 3 km) está marcado no mapa (camada "Apoios" na legenda,
+  liga/desliga) e entra na conta de maior trecho sem apoio e de água de cada
+  etapa. Aparecer no mapa não garante mercado/água aberta. Trecho acima de
+  120 km sem apoio confirmado aparece como alerta multidia, não como litros
+  literais. Correções de 28/12/2026 em `planejamento/apoios-e-correcoes.py`
+  (cache OSM em `planejamento/apoios-osm-cache.json`): Cerro Sombrero →
+  Punta Delgada com os 40,7 km reais, GPX regenerados com as 259 paradas e
+  trechos aproximados como track separado nomeado.
 
 ## Instalar no celular
 

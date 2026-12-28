@@ -30,7 +30,7 @@ test('Argentina e Chile somam todas as passagens', () => {
   assert.equal(ar.passagens.length, 5);
   assert.equal(cl.passagens.length, 4);
   assert.equal(ar.dias, 173);
-  assert.equal(cl.dias, 60);
+  assert.equal(cl.dias, 61); // +1: pedal Cerro Sombrero -> balsa (40,7 km) agora conta
   // nenhuma passagem no exterior estoura os 90 dias de permanência
   for (const p of r.paises) {
     if (p.nome === 'Brasil') continue;

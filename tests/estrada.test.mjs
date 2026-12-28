@@ -58,12 +58,56 @@ test('próxima parada a partir do km 0 e do meio da rota', () => {
   assert.equal(fim.proxima, null);
 });
 
-test('água: valor real sem teto de 10 L', () => {
-  const pior = dados.etapas.reduce((a, e) => ((e.agua || 0) > (a.agua || 0) ? e : a));
-  assert.ok(pior.agua > 10, 'existe etapa com mais de 10 L nos dados');
-  assert.equal(aguaTexto(pior), `${pior.agua} L`);
+test('água: valor real sem teto; gap enorme vira alerta multidia', () => {
   assert.equal(aguaTexto({ agua: 24, rios: false }), '24 L');
   assert.match(aguaTexto({ agua: 3, rios: true }), /filtro/);
+  assert.match(aguaTexto({ agua: 23, gap: 384, multidia: true }), /multidia/);
+  for (const e of dados.etapas) {
+    if (e.gap > 120 && !e.rios) assert.equal(e.multidia, true, `${e.de}->${e.para}`);
+  }
+});
+
+test('soma das etapas fecha com o total (Cerro Sombrero corrigido)', () => {
+  const soma = dados.etapas.reduce((a, e) => a + e.km, 0);
+  assert.ok(Math.abs(soma - dados.regiao.km) < 0.2, `${soma} vs ${dados.regiao.km}`);
+  const cerro = dados.etapas.find(e => e.de === 'cerro-sombrero' && e.para === 'punta-delgada');
+  assert.equal(cerro.km, 40.7);
+  assert.ok(cerro.subida > 0 && cerro.barco.km === 8);
+});
+
+test('apoios: existem, ordenados por km, com tipo e distância', () => {
+  assert.ok(dados.apoios.length > 500, `${dados.apoios.length} apoios`);
+  for (let i = 1; i < dados.apoios.length; i++) assert.ok(dados.apoios[i].km >= dados.apoios[i - 1].km);
+  for (const a of dados.apoios) {
+    assert.ok(['cidade', 'vila', 'povoado'].includes(a.tipo), a.nome);
+    assert.ok(a.dist <= 5 && a.nome && a.lat && a.lon, a.nome);
+  }
+  const comodoro = dados.etapas.find(e => e.de === 'comodoro' && e.para === 'trelew');
+  assert.ok(comodoro.cidades.some(c => c[0] === 'Garayalde'), 'Garayalde entre Comodoro e Trelew');
+  assert.ok(comodoro.gap < 250, `gap Comodoro-Trelew ${comodoro.gap}`);
+});
+
+test('sem falso apoio do outro lado da água', () => {
+  const casos = [['natales', 'punta-arenas', 'Porvenir'],
+                 ['mar-del-plata', 'buenos-aires', 'Colonia del Sacramento'],
+                 ['paso-libres', 'posadas', 'Encarnación']];
+  for (const [de, para, nome] of casos) {
+    const e = dados.etapas.find(x => x.de === de && x.para === para);
+    assert.ok(!e.cidades.some(c => c[0] === nome), `${nome} fora de ${de}->${para}`);
+  }
+});
+
+test('pernoite em gap longo, mesmo com rio ou regra regional', () => {
+  for (const e of dados.etapas) if (e.gap > 90) assert.equal(e.pernoite, true, `${e.de}->${e.para} gap ${e.gap}`);
+});
+
+test('GPX inteiro: waypoints = paradas, aproximados nomeados, Viana presente', () => {
+  const gpx = readFileSync(new URL('../public/gpx/ne.xml', import.meta.url), 'utf8');
+  assert.equal((gpx.match(/<wpt /g) || []).length, dados.stops.length);
+  assert.match(gpx, /Aproximado: Río Gallegos/);
+  assert.match(gpx, /Aproximado: Salto/);
+  assert.match(gpx, /Cânions do Viana/);
+  assert.equal(dados.gpx.NE.pontos, (gpx.match(/<trkpt /g) || []).length);
 });
 
 test('água estimada cresce com o trecho sem cidade, sem teto', () => {

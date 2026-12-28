@@ -65,6 +65,7 @@ export function aguaParaGap(gapKm, serraOuFrio = false) {
 export function aguaTexto(etapa) {
   if (!etapa || etapa.agua == null) return null;
   if (etapa.rios) return '2–3 L + filtro (riachos no caminho)';
+  if (etapa.multidia) return `⚠ ${etapa.gap} km sem apoio confirmado (trecho multidia)`;
   const v = etapa.agua;
   return (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',')) + ' L';
 }
