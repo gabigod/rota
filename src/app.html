@@ -342,7 +342,7 @@ body:not([data-secao="rota"]) .ufbar{display:none}
       <button class="zbtn" id="zfit" aria-label="Enquadrar a rota" title="Enquadrar">⤢</button>
     </div>
     <div class="mapa-aviso" id="mapa-aviso" hidden></div>
-    <div class="legend"><span><i></i>Rota</span><span><i class="d"></i>Bate-volta</span><span id="lg-opc"><i class="o"></i>Desvio opcional</span><span><i class="b"></i>Barco</span><span id="lg-aprox"><i class="a"></i>Aproximado</span><span id="lg-prog" hidden><i class="f"></i>Já pedalado</span><button id="lg-apoios" class="lgbtn" aria-pressed="true" title="Mostrar ou esconder cidades, vilas e povoados de apoio">● Apoios</button></div>
+    <div class="legend"><span><i></i>Rota</span><span><i class="d"></i>Bate-volta</span><span id="lg-opc"><i class="o"></i>Desvio opcional</span><span><i class="b"></i>Barco</span><span id="lg-aprox"><i class="a"></i>Aproximado</span><span id="lg-prog" hidden><i class="f"></i>Já pedalado</span><button id="lg-apoios" class="lgbtn" aria-pressed="true" title="Mostrar ou esconder as cidades de apoio">● Cidades</button></div>
   </div>
 
   <section class="profile" aria-label="Perfil de altitude">
@@ -806,7 +806,7 @@ function layout() {
   boatLines = DATA.barcos.map(c => L.polyline(c.map(ll), Object.assign({weight: 2.8, dashArray: '1 7'}, o)).addTo(map));
   hiLine = L.polyline([], Object.assign({weight: 9, opacity: .35}, o)).addTo(map);
   townG = L.layerGroup();
-  (DATA.apoios || []).forEach(d => { const m = L.circleMarker([d.lat, d.lon], {renderer: vec, radius: d.tipo === 'cidade' ? 3 : d.tipo === 'vila' ? 2.6 : 2, weight: 1, fillOpacity: 1, interactive: false}); m._nome = `${d.nome} · km ${fmt(d.km)}${d.dist > 0.5 ? ` · ${fmt1(d.dist)} km da rota` : ''}`; townM.push(m); townG.addLayer(m); });
+  (DATA.apoios || []).forEach(d => { const m = L.circleMarker([d.lat, d.lon], {renderer: vec, radius: 3, weight: 1, fillOpacity: 1, interactive: false}); m._nome = `${d.nome} · km ${fmt(d.km)}${d.dist > 0.5 ? ` · ${fmt1(d.dist)} km da rota` : ''}`; townM.push(m); townG.addLayer(m); });
   stopG = L.layerGroup().addTo(map);
   stops.forEach(s => {
     const m = L.circleMarker([s.lat, s.lon], {renderer: vec, radius: 5});
@@ -1017,8 +1017,7 @@ function apoioParada(s) {
   }
   const partes = [];
   if (ce && !ce.barco) partes.push(`Maior trecho sem apoio até aqui: <b>${ce.gap} km</b>${ce.agua != null ? ` · água: <b>${aguaTxt(ce)}</b>` : ''}`);
-  if (ce?.cidades?.length) { const grandes = ce.cidades.filter(c => c[2] !== 'povoado'); const pov = ce.cidades.length - grandes.length;
-    partes.push(`Apoios no caminho: ${grandes.map(c => c[0]).join(', ') || 'só povoados'}${pov ? ` (+${pov} povoado${pov > 1 ? 's' : ''})` : ''}`); }
+  if (ce?.cidades?.length) partes.push(`Cidades no caminho: ${ce.cidades.map(c => c[0]).join(', ')}`);
   if (!partes.length && !citados.length) return '';
   return `<div class="apoio"><b>Apoio conhecido</b>${partes.length ? ' — ' + partes.join(' · ') : ''}` +
     (citados.length ? `<br>${citados.map(c => `<span class="cit">${c}</span>`).join('')} <span style="color:var(--muted)">(citado na descrição; confirmar no local)</span>` : '') + `</div>`;
@@ -1042,7 +1041,7 @@ function renderList() {
     let card = '';
     if (open) {
       const ce = etapaPara[s.id];
-      const caminho = ce && ce.cidades ? `<p class="caminho"><b>No caminho até aqui</b> (${fmt1(ce.km)} km): ${ce.cidades.length ? ce.cidades.filter(c => c[2] !== 'povoado').map(c => `${c[0]} <span class="num">km ${c[1]}</span>`).join(' · ') + (ce.cidades.some(c => c[2] === 'povoado') ? ` · +${ce.cidades.filter(c => c[2] === 'povoado').length} povoados no mapa` : '') : 'nenhum apoio no mapa'}. Maior trecho sem apoio: <b>${ce.gap} km</b>, ${ce.rios ? 'mas há riachos de degelo o tempo todo: leve <b>2–3 L e o filtro</b> e reabasteça no caminho' : ce.multidia ? '<b>trecho multidia sem apoio confirmado</b>: divida em dias, leve água e comida para acampar no meio e confirme apoio local antes' : `leve <b>${aguaTxt(ce)}</b> de água${ce.pernoite ? ' e prepare-se para acampar no meio' : ''}`}.</p>` : '';
+      const caminho = ce && ce.cidades ? `<p class="caminho"><b>No caminho até aqui</b> (${fmt1(ce.km)} km): ${ce.cidades.length ? ce.cidades.map(c => `${c[0]} <span class="num">km ${c[1]}</span>`).join(' · ') : 'nenhuma cidade no caminho'}. Maior trecho sem apoio: <b>${ce.gap} km</b>, ${ce.rios ? 'mas há riachos de degelo o tempo todo: leve <b>2–3 L e o filtro</b> e reabasteça no caminho' : ce.multidia ? '<b>trecho multidia sem apoio confirmado</b>: divida em dias, leve água e comida para acampar no meio e confirme apoio local antes' : `leve <b>${aguaTxt(ce)}</b> de água${ce.pernoite ? ' e prepare-se para acampar no meio' : ''}`}.</p>` : '';
       const pv = prevOf(s);
       const ep = epocaOf(s);
       const ed = diasEditados(s);
@@ -1075,7 +1074,7 @@ function renderList() {
   }).join('') + (scope === 'NE' && !query ? `
     <div class="next"><div class="ttl">Rota completa</div>
       A volta fecha em <b>Tanque Novo</b>. Se quiser mudar algum trecho, é só pedir que eu redesenho essa parte.</div>` : '') + `
-    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais; só os marcados com traçado medido têm a linha sobre as estradas e GPX próprio. ● Apoios: toda cidade, vila e povoado do OpenStreetMap a até 5 km da rota (povoado: 3 km), como possível ponto de apoio — aparecer no mapa não garante mercado, água ou hospedagem aberta. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem apoio, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. Trecho acima de 120 km sem apoio confirmado aparece como alerta multidia, não como litros para carregar de uma vez. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
+    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais; só os marcados com traçado medido têm a linha sobre as estradas e GPX próprio. ● Cidades: toda cidade do OpenStreetMap a até 5 km da rota, como possível ponto de apoio (vilas e povoados ficam fora) — aparecer no mapa não garante mercado, água ou hospedagem aberta. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem apoio, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. Trecho acima de 120 km sem apoio confirmado aparece como alerta multidia, não como litros para carregar de uma vez. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
 }
 list.addEventListener('click', ev => {
   const dm = ev.target.closest('[data-dias-menos],[data-dias-mais],[data-dias-reset]');

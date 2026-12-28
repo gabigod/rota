@@ -75,16 +75,25 @@ test('soma das etapas fecha com o total (Cerro Sombrero corrigido)', () => {
   assert.ok(cerro.subida > 0 && cerro.barco.km === 8);
 });
 
-test('apoios: existem, ordenados por km, com tipo e distância', () => {
-  assert.ok(dados.apoios.length > 500, `${dados.apoios.length} apoios`);
+test('apoios: só cidades, ordenadas por km, gaps coerentes', () => {
+  assert.ok(dados.apoios.length > 200, `${dados.apoios.length} cidades`);
   for (let i = 1; i < dados.apoios.length; i++) assert.ok(dados.apoios[i].km >= dados.apoios[i - 1].km);
   for (const a of dados.apoios) {
-    assert.ok(['cidade', 'vila', 'povoado'].includes(a.tipo), a.nome);
+    assert.equal(a.tipo, 'cidade', a.nome);
     assert.ok(a.dist <= 5 && a.nome && a.lat && a.lon, a.nome);
   }
-  const comodoro = dados.etapas.find(e => e.de === 'comodoro' && e.para === 'trelew');
-  assert.ok(comodoro.cidades.some(c => c[0] === 'Garayalde'), 'Garayalde entre Comodoro e Trelew');
-  assert.ok(comodoro.gap < 250, `gap Comodoro-Trelew ${comodoro.gap}`);
+  // nenhuma vila/povoado vazou para as cidades das etapas
+  for (const e of dados.etapas) for (const c of e.cidades || []) assert.equal(c[2], 'cidade', c[0]);
+  assert.ok(!dados.apoios.some(a => a.nome === 'Garayalde'), 'Garayalde é povoado: fora');
+  // gap de cada etapa bate com as cidades + paradas que a delimitam
+  const byId = Object.fromEntries(dados.stops.map(x => [x.id, x]));
+  for (const e of dados.etapas) {
+    if (!e.km || (e.barco && !e.cidades)) continue;
+    const pos = [0, ...(e.cidades || []).map(c => c[1]), e.km].sort((x, y) => x - y);
+    const gap = Math.max(...pos.slice(1).map((v, i) => v - pos[i]));
+    assert.ok(Math.abs(gap - e.gap) <= 2, `${e.de}->${e.para}: gap ${e.gap} vs ${gap}`);
+    assert.ok(byId[e.de] && byId[e.para]);
+  }
 });
 
 test('sem falso apoio do outro lado da água', () => {

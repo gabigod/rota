@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Correções da auditoria de 28/12/2026 + apoios ao longo da rota.
 
-1. Levanta cidades/vilas/povoados do OpenStreetMap (place=city/town/village/
-   hamlet com nome) a até 5 km da linha (hamlet: 3 km), em blocos via
-   Overpass com cache em apoios-osm-cache.json, e grava `apoios` em
+1. Levanta só as cidades do OpenStreetMap (place=city/town com nome; vilas e
+   povoados ficam fora, a pedido de Gabriel em 28/12/2026) a até 5 km da
+   linha, em blocos via Overpass com cache em apoios-osm-cache.json, e grava
+   `apoios` em
    dados/rota.json (nome, km na rota, distância da linha, tipo, lat/lon).
 2. Recalcula cidades/gap/água/pernoite de cada etapa a partir dos apoios.
 3. Corrige Cerro Sombrero -> Punta Delgada (40,7 km reais, não 0).
 4. Alinha a dica de El Calafate -> Cerro Castillo (RP 7 / RN 40).
-5. Regenera os GPX (inteiro e regionais) com as paradas atuais, laterais,
-   barcos e trechos aproximados como track separado nomeado.
+5. Com --gpx, regenera os GPX (inteiro e regionais) com as paradas atuais,
+   laterais, barcos e trechos aproximados como track separado nomeado.
+   Sem a flag, os GPX não são tocados.
 Não muda a rota principal, o cronograma nem os desvios.
 """
 import json
@@ -26,8 +28,8 @@ CACHE = RAIZ / "planejamento" / "apoios-osm-cache.json"
 ENDPOINTS = ["https://overpass-api.de/api/interpreter",
              "https://overpass.kumi.systems/api/interpreter",
              "https://overpass.private.coffee/api/interpreter"]
-PRIO = {"city": 0, "town": 1, "village": 2, "hamlet": 3}
-TIPO_PT = {"city": "cidade", "town": "cidade", "village": "vila", "hamlet": "povoado"}
+PRIO = {"city": 0, "town": 1}
+TIPO_PT = {"city": "cidade", "town": "cidade"}
 
 
 def hav(lat1, lon1, lat2, lon2):
@@ -108,11 +110,12 @@ def montar_apoios(dados, elementos):
     paradas = [s for s in dados["stops"] if not s.get("lateral")]
     apoios = []
     for e in elementos:
+        if e["tipo"] not in TIPO_PT:
+            continue  # só cidades: vila/povoado não entra como apoio
         km, dist = mais_perto(e["lat"], e["lon"])
         if km is None:
             continue
-        limite = 3.0 if e["tipo"] == "hamlet" else 5.0
-        if dist > limite:
+        if dist > 5.0:
             continue
         # parada principal já marcada no mapa: não duplica como apoio
         if any(hav(e["lat"], e["lon"], s["lat"], s["lon"]) < 1.5 for s in paradas
@@ -299,7 +302,9 @@ def main():
     dados["cidades"] = [[a["nome"], a["lon"], a["lat"]] for a in apoios]
     recalcular_etapas(dados, apoios)
     corrigir_dicas(dados)
-    regenerar_gpx(dados)
+    import sys
+    if "--gpx" in sys.argv:
+        regenerar_gpx(dados)
     arq.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     from collections import Counter

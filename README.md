@@ -137,8 +137,8 @@ tiver mais de 30 dias (ou nunca tiver sido feito), o painel avisa.
   Lago Puelo, Grutas del Palacio, Prudentópolis, Cananéia/Cardoso e Ilha do
   Mel como variantes com barco, Laguna Blanca) são opcionais: ficam fora dos
   totais e do cronograma, com linha tracejada aproximada até o atrativo.
-- **Apoios**: toda cidade, vila e povoado do OpenStreetMap a até 5 km da
-  rota (povoado: 3 km) está marcado no mapa (camada "Apoios" na legenda,
+- **Cidades de apoio**: toda cidade do OpenStreetMap a até 5 km da
+  rota está marcada no mapa (camada "Cidades" na legenda,
   liga/desliga) e entra na conta de maior trecho sem apoio e de água de cada
   etapa. Aparecer no mapa não garante mercado/água aberta. Trecho acima de
   120 km sem apoio confirmado aparece como alerta multidia, não como litros
