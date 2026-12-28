@@ -24,6 +24,16 @@ test('rota principal intacta: 26.545 km e paradas originais presentes', () => {
   }
 });
 
+test('Cânions do Viana: traçado preciso, GPX e km extra medidos', () => {
+  const s = dados.stops.find(x => x.id === 'canions-viana');
+  assert.equal(s.tracado_preciso, true);
+  assert.equal(s.distancia_desvio, 270);
+  assert.equal(s.km_extra, 156);
+  assert.ok(dados.laterais['canions-viana'].length > 100, 'linha sobre as estradas, não reta');
+  const gpx = readFileSync(new URL('../public/' + s.gpx.arquivo, import.meta.url), 'utf8');
+  assert.ok((gpx.match(/<trkpt /g) || []).length > 1000, 'GPX do desvio com pontos do traçado');
+});
+
 test('GPS: ponto perto de Salvador cai no km certo da rota', () => {
   const salvador = dados.stops.find(s => s.id === 'salvador');
   const p = pontoNaRota(dados.perfil, salvador.lat, salvador.lon);

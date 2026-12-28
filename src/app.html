@@ -1028,7 +1028,7 @@ function renderList() {
     const open = selected === s.id;
     const opc = !!s.opcional;
     const r = opc ? latDays(s) : restOf(s);
-    const extra = isLat ? (s.km_extra ? `<span>${s.km_extra} km ida e volta</span>` : `<span>passeio sem bike</span>`) : (s.ele != null ? `<span>${fmt(s.ele)} m</span>` : '');
+    const extra = isLat ? (s.km_extra ? `<span>${s.tracado_preciso ? `${s.km_extra} km extras · ${s.distancia_desvio} km de desvio` : `${s.km_extra} km ida e volta`}</span>` : `<span>passeio sem bike</span>`) : (s.ele != null ? `<span>${fmt(s.ele)} m</span>` : '');
     const meta = `<span class="tag ${isLat ? 'lat' : ''} ${s.tipo === 'Atenção' ? 'warn' : ''}">${s.tipo}</span>` + (opc ? `<span class="tag opc">${s.variante ? 'Variante opcional' : 'Opcional'}</span>` : '') + (s.barco ? `<span class="tag var">⛴ barco</span>` : '') + `<span class="dt">≈ ${fD(SCH.at[s.id])}</span>` + (r ? (opc ? `<span>+${r} ${r > 1 ? 'dias' : 'dia'} se fizer</span>` : `<span>${r} ${r > 1 ? 'dias' : 'dia'} parado</span>`) : '') + extra + chipEpoca(s);
     let card = '';
     if (open) {
@@ -1047,10 +1047,11 @@ function renderList() {
         ${arteParada(s)}${caminho}${dayPlan(ce)}${stepper}<p>${s.resumo}</p>${apoioParada(s)}
         <ul>${s.fazer.map(f => `<li>${f}</li>`).join('')}</ul>
         <div class="dica">${s.dica}</div>
-        ${opc ? `<p class="caminho"><b>${s.variante ? 'Variante opcional' : 'Desvio opcional'}:</b> fica fora do cronograma e da conta de km.${s.barco ? ' <b>Tem barco no caminho</b> — confirme horários e se levam a bike.' : ''} Se fizer, a viagem fica uns <b>${r} ${r > 1 ? 'dias' : 'dia'}</b> mais longa.${s.coord_aprox ? ' Coordenada aproximada (entrada/acesso, não o atrativo em si).' : ''} A linha tracejada no mapa é só a direção do desvio, não o traçado da estrada.</p>` : ''}
+        ${opc ? `<p class="caminho"><b>${s.variante ? 'Variante opcional' : 'Desvio opcional'}:</b> fica fora do cronograma e da conta de km.${s.barco ? ' <b>Tem barco no caminho</b> — confirme horários e se levam a bike.' : ''} Se fizer, a viagem fica uns <b>${r} ${r > 1 ? 'dias' : 'dia'}</b> mais longa.${s.coord_aprox ? ' Coordenada aproximada (entrada/acesso, não o atrativo em si).' : ''} ${s.tracado_preciso ? 'A linha tracejada no mapa é o traçado medido das estradas, com GPX para baixar.' : 'A linha tracejada no mapa é só a direção do desvio, não o traçado da estrada.'}</p>` : ''}
         ${ep ? `<p class="caminho">${opc ? 'Passando por perto' : 'Chegada estimada'}: <b>${fD(SCH.at[s.id])}</b>. ${ep.t}.</p>` : ''}
         <div class="acts">
           <button data-done="${s.id}" aria-pressed="${done.has(s.id)}">${done.has(s.id) ? 'Visitado ✓' : 'Marcar como visitado'}</button>
+          ${s.gpx ? `<button data-gpx-desvio="${s.id}">Baixar GPX do desvio</button>` : ''}
           ${pv ? `<a href="${gdir(pv, s)}" target="_blank" rel="noopener">Trecho no Google Maps</a>` : ''}
           <a href="${gmaps(s)}" target="_blank" rel="noopener">Local no Google Maps</a>
         </div></div>`;
@@ -1065,7 +1066,7 @@ function renderList() {
   }).join('') + (scope === 'NE' && !query ? `
     <div class="next"><div class="ttl">Rota completa</div>
       A volta fecha em <b>Tanque Novo</b>. Se quiser mudar algum trecho, é só pedir que eu redesenho essa parte.</div>` : '') + `
-    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem cidade, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. O valor mostrado é o real, sem teto: trecho de 300 km sem cidade pede uns 24 L — leve em garrafas e bolsas, ou divida o trecho. Só cidades e vilas conhecidas entram na conta; postos de gasolina, fazendas e povoados pequenos não, então na prática costuma ter mais apoio. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
+    <div class="foot">Datas: estimativa da aba Cronograma (${cfg.pace} km/dia, ${({main: '1 dia parado só nas paradas principais', all: '1 dia parado em toda parada', none: 'sem dias parados nas cidades'})[cfg.stay]}). Os desvios opcionais (linha de traço e ponto) ficam fora do cronograma e dos totais; só os marcados com traçado medido têm a linha sobre as estradas e GPX próprio. 💧 Água: conta 1 litro a cada 15 km no calor (20 km na serra e no frio) para o maior trecho sem cidade, mais meio litro de reserva; se o trecho passa de 90 km, soma 3 L para acampar. O valor mostrado é o real, sem teto: trecho de 300 km sem cidade pede uns 24 L — leve em garrafas e bolsas, ou divida o trecho. Só cidades e vilas conhecidas entram na conta; postos de gasolina, fazendas e povoados pequenos não, então na prática costuma ter mais apoio. Distâncias e altitudes calculadas sobre a rota de bike do komoot. Onde o komoot não tem a estrada, o traçado é aproximado (linha pontilhada) e a subida fica subestimada.</div>`;
 }
 list.addEventListener('click', ev => {
   const dm = ev.target.closest('[data-dias-menos],[data-dias-mais],[data-dias-reset]');
@@ -1076,6 +1077,8 @@ list.addEventListener('click', ev => {
     else definirDiasParados(id, (s.lateral ? latDays(s) : restOf(s)) + (dm.dataset.diasMais ? 1 : -1));
     return;
   }
+  const gd = ev.target.closest('[data-gpx-desvio]');
+  if (gd) { baixarGpxDesvio(byId[gd.dataset.gpxDesvio]); return; }
   const d = ev.target.closest('[data-done]');
   if (d) { const id = d.dataset.done; done.has(id) ? done.delete(id) : done.add(id); saveDone(); renderList(); drawStops(); updateProgress(); return; }
   const r = ev.target.closest('.row');
@@ -1518,6 +1521,23 @@ addEventListener('rotas:nativo', ev => {
   gpxBtn.title = 'Salva o trecho em GPX ou abre direto no app de mapa (Organic Maps, OsmAnd, komoot, Strava)';
   gpxBtn.hidden = false;
 });
+async function baixarGpxDesvio(s) {
+  if (!s || !s.gpx || !(DL || NATIVO)) { say('GPX do desvio: abra pelo app instalado para baixar.'); return; }
+  say('Preparando o GPX do desvio…');
+  try {
+    const r = await fetch(s.gpx.arquivo);
+    if (!r.ok) throw {code: 'fetch'};
+    const texto = await r.text();
+    if (NATIVO) { await NATIVO.salvarGPX(s.gpx.nome, texto); say(''); return; }
+    await DL.save({filename: s.gpx.nome.replace(/\.gpx$/, '.zip'), data: zipOne(s.gpx.nome, texto)});
+    say('Pronto. Descompacte o .zip para pegar o GPX do desvio.');
+  } catch (err) {
+    const c = err && err.code;
+    if (c === 'declined') say('');
+    else if (c === 'rate_limited') say('Já tem um download aberto. Tente de novo em instantes.');
+    else say('Não deu para baixar o GPX do desvio aqui.');
+  }
+}
 gpxBtn.addEventListener('click', async () => {
   const g = DATA.gpx && DATA.gpx[scope];
   if (!g || !(DL || NATIVO)) return;
