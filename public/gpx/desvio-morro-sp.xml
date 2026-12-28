@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rotas de Bike" xmlns="http://www.topografix.com/GPX/1/1">
+<metadata><name>Desvio: Morro de São Paulo e Boipeba</name></metadata>
+<wpt lat="-13.37800" lon="-38.91300"><name>Morro de São Paulo e Boipeba</name></wpt>
+<trk><name>Morro de São Paulo e Boipeba</name><trkseg>
+<trkpt lat="-12.973589" lon="-38.509714"><ele>67.8</ele></trkpt>
+<trkpt lat="-12.972291" lon="-38.508369"><ele>57.5</ele></trkpt>
+<trkpt lat="-12.970684" lon="-38.508121"><ele>48.5</ele></trkpt>
+<trkpt lat="-12.970884" lon="-38.509561"><ele>34.5</ele></trkpt>
+<trkpt lat="-12.971384" lon="-38.510051"><ele>32.5</ele></trkpt>
+<trkpt lat="-12.970747" lon="-38.509797"><ele>26.5</ele></trkpt>
+<trkpt lat="-12.970721" lon="-38.510157"><ele>18.8</ele></trkpt>
+<trkpt lat="-12.971486" lon="-38.511212"><ele>18.5</ele></trkpt>
+<trkpt lat="-12.969875" lon="-38.512623"><ele>21.2</ele></trkpt>
+<trkpt lat="-12.971772" lon="-38.514785"><ele>12.2</ele></trkpt>
+<trkpt lat="-12.971852" lon="-38.515061"></trkpt>
+<trkpt lat="-12.971640" lon="-38.515290"></trkpt>
+</trkseg></trk>
+</gpx>

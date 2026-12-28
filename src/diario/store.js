@@ -14,10 +14,10 @@ export const PERNOITES = { barraca: 'Barraca', pousada: 'Pousada ou hotel', casa
 export const CLIMAS = ['Sol', 'Nublado', 'Chuva', 'Vento forte', 'Frio', 'Calor'];
 
 // Padrões de instalação nova: saída em 20/1/2027, meta = km da rota principal
-// (26.545 km) e dias do cronograma a 60 km/dia (597). Quem já tinha o diário
+// (26.545 km) e dias do cronograma a 60 km/dia (598). Quem já tinha o diário
 // mantém a própria configuração — nada é reescrito por migração silenciosa;
 // em Mais > Ajustes dá para adotar o padrão novo com um toque.
-export const PADRAO_VIAGEM = { inicio: '2027-01-20', metaKm: 26545, diasPlanejados: 597 };
+export const PADRAO_VIAGEM = { inicio: '2027-01-20', metaKm: 26545, diasPlanejados: 598 };
 const padrao = () => ({
   v: 1,
   cfg: { nome: 'Tem', ...PADRAO_VIAGEM, odometro: 0, pais: 'Brasil', taxas: {}, ultimoBackup: null },

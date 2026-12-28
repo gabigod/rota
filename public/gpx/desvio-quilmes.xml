@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rotas de Bike" xmlns="http://www.topografix.com/GPX/1/1">
+<metadata><name>Desvio: Ruínas de Quilmes</name></metadata>
+<wpt lat="-26.46860" lon="-66.03530"><name>Ruínas de Quilmes</name></wpt>
+<trk><name>Ruínas de Quilmes</name><trkseg>
+<trkpt lat="-26.467067" lon="-65.992152"><ele>1742.8</ele></trkpt>
+<trkpt lat="-26.469535" lon="-65.993352"><ele>1743.8</ele></trkpt>
+<trkpt lat="-26.471819" lon="-65.993414"><ele>1746.2</ele></trkpt>
+<trkpt lat="-26.472464" lon="-65.993626"><ele>1747.0</ele></trkpt>
+<trkpt lat="-26.473870" lon="-65.994579"><ele>1746.0</ele></trkpt>
+<trkpt lat="-26.478188" lon="-65.998556"><ele>1749.8</ele></trkpt>
+<trkpt lat="-26.484675" lon="-66.000519"><ele>1757.5</ele></trkpt>
+<trkpt lat="-26.484846" lon="-66.001088"><ele>1758.5</ele></trkpt>
+<trkpt lat="-26.478991" lon="-66.010990"><ele>1769.8</ele></trkpt>
+<trkpt lat="-26.479533" lon="-66.014140"><ele>1771.8</ele></trkpt>
+<trkpt lat="-26.479865" lon="-66.015168"><ele>1774.0</ele></trkpt>
+<trkpt lat="-26.479803" lon="-66.020218"><ele>1788.8</ele></trkpt>
+<trkpt lat="-26.473848" lon="-66.026963"><ele>1815.5</ele></trkpt>
+<trkpt lat="-26.473474" lon="-66.027713"><ele>1818.2</ele></trkpt>
+<trkpt lat="-26.472919" lon="-66.028067"><ele>1820.0</ele></trkpt>
+<trkpt lat="-26.470921" lon="-66.030313"><ele>1829.8</ele></trkpt>
+<trkpt lat="-26.469150" lon="-66.031480"><ele>1831.5</ele></trkpt>
+<trkpt lat="-26.467030" lon="-66.033709"><ele>1842.2</ele></trkpt>
+<trkpt lat="-26.469150" lon="-66.031480"><ele>1831.5</ele></trkpt>
+<trkpt lat="-26.470921" lon="-66.030313"><ele>1829.8</ele></trkpt>
+<trkpt lat="-26.472919" lon="-66.028067"><ele>1820.0</ele></trkpt>
+<trkpt lat="-26.473474" lon="-66.027713"><ele>1818.2</ele></trkpt>
+<trkpt lat="-26.473848" lon="-66.026963"><ele>1815.5</ele></trkpt>
+<trkpt lat="-26.479803" lon="-66.020218"><ele>1788.8</ele></trkpt>
+<trkpt lat="-26.479865" lon="-66.015168"><ele>1774.0</ele></trkpt>
+<trkpt lat="-26.479533" lon="-66.014140"><ele>1771.8</ele></trkpt>
+<trkpt lat="-26.478991" lon="-66.010990"><ele>1769.8</ele></trkpt>
+<trkpt lat="-26.484846" lon="-66.001088"><ele>1758.5</ele></trkpt>
+<trkpt lat="-26.484675" lon="-66.000519"><ele>1757.5</ele></trkpt>
+<trkpt lat="-26.478188" lon="-65.998556"><ele>1749.8</ele></trkpt>
+<trkpt lat="-26.473870" lon="-65.994579"><ele>1746.0</ele></trkpt>
+<trkpt lat="-26.472464" lon="-65.993626"><ele>1747.0</ele></trkpt>
+<trkpt lat="-26.471819" lon="-65.993414"><ele>1746.2</ele></trkpt>
+<trkpt lat="-26.469535" lon="-65.993352"><ele>1743.8</ele></trkpt>
+<trkpt lat="-26.467067" lon="-65.992152"><ele>1742.0</ele></trkpt>
+</trkseg></trk>
+</gpx>

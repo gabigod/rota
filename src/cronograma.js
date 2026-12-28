@@ -3,7 +3,7 @@
 // O cálculo de datas em si continua em src/app.html (computeSchedule, script
 // clássico que não importa módulos); `calcularCronograma` aqui é o espelho
 // testável do mesmo algoritmo — os testes prendem os dois nos mesmos números
-// conhecidos (saída 20/01/2027, 60 km/dia → Ushuaia em 14/03/2028, 597 dias).
+// conhecidos (saída 20/01/2027, 60 km/dia → Ushuaia em 15/03/2028, 598 dias).
 // A tela usa as datas reais do app via ponte window.__rota.cronograma() e
 // cruza com o progresso real do Diário usando `avaliarFolga`.
 //
@@ -15,7 +15,7 @@ export const KM_USHUAIA_PADRAO = 17908.1;
 // Limite seguro da Patagônia: Torres del Paine é época boa até março e
 // Ushuaia até abril (dados de épocas da rota). Chegar a Ushuaia depois do
 // começo de abril de 2028 empurra Paine/Ushuaia para o outono/inverno.
-// Pelo plano (14/03/2028) sobram ~3 semanas até aqui.
+// Pelo plano (15/03/2028) sobram ~3 semanas até aqui.
 export const LIMITE_SEGURO_USHUAIA = '2028-04-05';
 
 const DIA = 86400000;
@@ -196,7 +196,7 @@ export function avaliarFolga({ plano, real = null, hojeISO, limiteISO = LIMITE_S
 //   cortando as etapas nas fronteiras pelos km de início de cada trecho;
 // - dias parados e bate-voltas: vão para o trecho da parada;
 // - dias de barco: vão para o trecho de destino da travessia.
-// A soma fecha exatamente com o total do cronograma (597 dias no padrão).
+// A soma fecha exatamente com o total do cronograma (598 dias no padrão).
 // Os dias por trecho são fracionários por dentro e arredondados para exibição
 // pelo maior resto, então a soma dos inteiros exibidos continua sendo o total.
 

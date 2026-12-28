@@ -7,11 +7,11 @@ const D = JSON.parse(readFileSync(new URL('../dados/rota.json', import.meta.url)
 const CFG = { start: '2027-01-20', pace: 60, stay: 'main' };
 const calc = cfg => diasPorRegiao(D.stops, D.etapas, D.ufs, cfg);
 
-test('dias por país somam o total do cronograma (597 no padrão)', () => {
+test('dias por país somam o total do cronograma (598 no padrão)', () => {
   const r = calc(CFG);
-  assert.equal(r.total, 597);
-  assert.equal(r.paises.reduce((a, p) => a + p.dias, 0), 597);
-  assert.equal(r.trechos.reduce((a, t) => a + t.dias, 0), 597);
+  assert.equal(r.total, 598);
+  assert.equal(r.paises.reduce((a, p) => a + p.dias, 0), 598);
+  assert.equal(r.trechos.reduce((a, t) => a + t.dias, 0), 598);
   for (const p of r.paises) {
     assert.equal(p.pedalando + p.parado + p.barco, p.dias, p.nome);
     assert.equal(p.passagens.reduce((a, x) => a + x.dias, 0), p.dias, p.nome);
@@ -30,7 +30,7 @@ test('Argentina e Chile somam todas as passagens', () => {
   assert.equal(ar.passagens.length, 5);
   assert.equal(cl.passagens.length, 4);
   assert.equal(ar.dias, 173);
-  assert.equal(cl.dias, 61); // +1: pedal Cerro Sombrero -> balsa (40,7 km) agora conta
+  assert.equal(cl.dias, 62); // +1 balsa Cerro Sombrero e +1 Paine medido (285 km)
   // nenhuma passagem no exterior estoura os 90 dias de permanência
   for (const p of r.paises) {
     if (p.nome === 'Brasil') continue;

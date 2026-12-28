@@ -34,6 +34,28 @@ test('Cânions do Viana: traçado preciso, GPX e km extra medidos', () => {
   assert.ok((gpx.match(/<trkpt /g) || []).length > 1000, 'GPX do desvio com pontos do traçado');
 });
 
+test('desvios: todos com traçado medido ou acesso, GPX e distância', () => {
+  const lat = dados.stops.filter(s => s.lateral);
+  assert.equal(lat.length, 49);
+  assert.equal(lat.filter(s => s.tracado_preciso).length, 35);
+  assert.equal(lat.filter(s => s.acesso_desvio).length, 14);
+  for (const s of lat) {
+    assert.ok(s.distancia_desvio > 0, s.id + ' distância medida');
+    assert.ok(dados.laterais[s.id].length > 1, s.id + ' linha no mapa');
+    const gpx = readFileSync(new URL('../public/' + s.gpx.arquivo, import.meta.url), 'utf8');
+    assert.ok((gpx.match(/<trkpt /g) || []).length > 2, s.id + ' GPX com traçado');
+  }
+  const paine = dados.stops.find(s => s.id === 'paine');
+  assert.equal(paine.km_extra, 285, 'Paine corrigido de 218 para o medido');
+  const pratinha = dados.stops.find(s => s.id === 'pratinha');
+  assert.ok(pratinha.km_extra > 250 && pratinha.km_extra < 350,
+    'acumulado da Chapada coerente com os trechos medidos');
+  assert.equal(dados.regiao.km_opcionais,
+    dados.stops.filter(s => s.opcional).reduce((a, s) => a + (s.km_extra || 0), 0));
+  assert.equal(dados.regiao.km_laterais,
+    lat.filter(s => !s.opcional).reduce((a, s) => a + (s.km_extra || 0), 0));
+});
+
 test('GPS: ponto perto de Salvador cai no km certo da rota', () => {
   const salvador = dados.stops.find(s => s.id === 'salvador');
   const p = pontoNaRota(dados.perfil, salvador.lat, salvador.lon);

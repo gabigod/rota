@@ -1,0 +1,443 @@
+[
+ {
+  "id": "rio-de-contas",
+  "nome": "Rio de Contas",
+  "estado": "preciso",
+  "km": 24.462000000000003,
+  "extra": 24,
+  "nota": "ida e volta",
+  "arquivo": "rio-de-contas.gpx"
+ },
+ {
+  "id": "ibicoara",
+  "nome": "Ibicoara",
+  "estado": "preciso",
+  "km": 85.183,
+  "extra": 165,
+  "nota": "só ida — trecho da cadeia da Chapada",
+  "arquivo": "ibicoara.gpx"
+ },
+ {
+  "id": "buracao",
+  "nome": "Cachoeira do Buracão",
+  "estado": "preciso",
+  "km": 58.215999999999994,
+  "extra": 223,
+  "nota": "ida e volta de Ibicoara",
+  "arquivo": "cachoeira-do-buracao.gpx"
+ },
+ {
+  "id": "mucuge",
+  "nome": "Mucugê",
+  "estado": "preciso",
+  "km": 67.603,
+  "extra": 301,
+  "nota": "só ida — trecho da cadeia da Chapada",
+  "arquivo": "mucuge.gpx"
+ },
+ {
+  "id": "andarai",
+  "nome": "Andaraí",
+  "estado": "preciso",
+  "km": 36.137,
+  "extra": 372,
+  "nota": "só ida — trecho da cadeia da Chapada",
+  "arquivo": "andarai.gpx"
+ },
+ {
+  "id": "lencois",
+  "nome": "Lençóis",
+  "estado": "preciso",
+  "km": 30.976,
+  "extra": 435,
+  "nota": "só ida — trecho da cadeia da Chapada",
+  "arquivo": "lencois.gpx"
+ },
+ {
+  "id": "capao",
+  "nome": "Vale do Capão",
+  "estado": "preciso",
+  "km": 21.874,
+  "extra": 478,
+  "nota": "só ida — trecho da cadeia da Chapada",
+  "arquivo": "vale-do-capao.gpx"
+ },
+ {
+  "id": "pai-inacio",
+  "nome": "Morro do Pai Inácio",
+  "estado": "preciso",
+  "km": 23.929,
+  "extra": 554,
+  "nota": "só ida — trecho da cadeia da Chapada",
+  "arquivo": "morro-do-pai-inacio.gpx"
+ },
+ {
+  "id": "pratinha",
+  "nome": "Gruta da Pratinha e Lapa Doce",
+  "estado": "preciso",
+  "km": 40.516,
+  "extra": 593,
+  "nota": "ida e volta do Pai Inácio",
+  "arquivo": "gruta-da-pratinha-e-lapa-doce.gpx"
+ },
+ {
+  "id": "morro-sp",
+  "nome": "Morro de São Paulo e Boipeba",
+  "estado": "acesso",
+  "km": 1.548,
+  "extra": 0,
+  "nota": "acesso até o Terminal Náutico — depois catamarã/barco, sem a bike",
+  "arquivo": "morro-de-sao-paulo-e-boipeba.gpx"
+ },
+ {
+  "id": "costa-do-conde",
+  "nome": "Costa do Conde (Coqueirinho, Tabatinga e Tambaba)",
+  "estado": "preciso",
+  "km": 38.962,
+  "extra": 30,
+  "nota": "só ida pela PB-008 até Tambaba — variante que reentra a rota ao sul",
+  "arquivo": "costa-do-conde-coqueirinho-tabatinga-e-tambab.gpx"
+ },
+ {
+  "id": "ponta-do-mel",
+  "nome": "Ponta do Mel e Dunas do Rosado",
+  "estado": "preciso",
+  "km": 77.311,
+  "extra": 60,
+  "nota": "ida e volta de Areia Branca",
+  "arquivo": "ponta-do-mel-e-dunas-do-rosado.gpx"
+ },
+ {
+  "id": "lencois-ma",
+  "nome": "Lençóis Maranhenses",
+  "estado": "acesso",
+  "km": 1.11,
+  "extra": 0,
+  "nota": "acesso até o embarque em Barreirinhas — depois 4x4 credenciado, bike não entra no parque",
+  "arquivo": "lencois-maranhenses.gpx"
+ },
+ {
+  "id": "sete-cidades",
+  "nome": "Sete Cidades",
+  "estado": "acesso",
+  "km": 54.676,
+  "extra": 50,
+  "nota": "ida e volta até a entrada do parque — circuito interno a pé/de bike conforme o parque",
+  "arquivo": "sete-cidades.gpx"
+ },
+ {
+  "id": "capivara",
+  "nome": "Serra da Capivara",
+  "estado": "acesso",
+  "km": 68.41,
+  "extra": 0,
+  "nota": "ida e volta até a área do parque — circuitos com guia obrigatório",
+  "arquivo": "serra-da-capivara.gpx"
+ },
+ {
+  "id": "serra-confusoes",
+  "nome": "Serra das Confusões",
+  "estado": "preciso",
+  "km": 31.834,
+  "extra": 100,
+  "nota": "ida e volta de Caracol até a área de visitação",
+  "arquivo": "serra-das-confusoes.gpx"
+ },
+ {
+  "id": "canions-viana",
+  "nome": "Cânions do Viana",
+  "estado": "preciso",
+  "km": 270.0,
+  "extra": 156,
+  "nota": "Caracol → Bom Jesus → Cânions → Morro Cabeça no Tempo (travessia, já era preciso)",
+  "arquivo": "canions-do-viana.gpx"
+ },
+ {
+  "id": "nobres",
+  "nome": "Bom Jardim (Nobres)",
+  "estado": "preciso",
+  "km": 291.929,
+  "extra": 288,
+  "nota": "ida e volta",
+  "arquivo": "bom-jardim-nobres.gpx"
+ },
+ {
+  "id": "transpantaneira",
+  "nome": "Transpantaneira",
+  "estado": "preciso",
+  "km": 292.053,
+  "extra": 293,
+  "nota": "ida e volta",
+  "arquivo": "transpantaneira.gpx"
+ },
+ {
+  "id": "salar",
+  "nome": "Salar de Uyuni",
+  "estado": "acesso",
+  "km": 48.81,
+  "extra": 150,
+  "nota": "ida e volta até Colchani — depois sal/tour, sem estrada marcada no salar",
+  "arquivo": "salar-de-uyuni.gpx"
+ },
+ {
+  "id": "lagunas",
+  "nome": "Lagunas Colorada e Verde",
+  "estado": "acesso",
+  "km": 347.36299999999994,
+  "extra": 0,
+  "nota": "só ida pela Rota das Joias — trajeto de jipe/tour, bike fica em Uyuni",
+  "arquivo": "lagunas-colorada-e-verde.gpx"
+ },
+ {
+  "id": "sajama",
+  "nome": "Parque Nacional Sajama",
+  "estado": "preciso",
+  "km": 395.638,
+  "extra": 395,
+  "nota": "ida e volta",
+  "arquivo": "parque-nacional-sajama.gpx"
+ },
+ {
+  "id": "tiwanaku",
+  "nome": "Tiwanaku",
+  "estado": "preciso",
+  "km": 145.541,
+  "extra": 115,
+  "nota": "ida e volta",
+  "arquivo": "tiwanaku.gpx"
+ },
+ {
+  "id": "death-road",
+  "nome": "Death Road e Coroico",
+  "estado": "acesso",
+  "km": 116.04,
+  "extra": 0,
+  "nota": "só ida La Paz → La Cumbre → Yolosa → Coroico — descida de tour",
+  "arquivo": "death-road-e-coroico.gpx"
+ },
+ {
+  "id": "sillustani",
+  "nome": "Sillustani",
+  "estado": "preciso",
+  "km": 40.864,
+  "extra": 30,
+  "nota": "só ida Puno → Sillustani → Atuncolla, reentrando na estrada",
+  "arquivo": "sillustani.gpx"
+ },
+ {
+  "id": "vinicunca",
+  "nome": "Vinicunca (Montanha Colorida)",
+  "estado": "acesso",
+  "km": 95.1,
+  "extra": 50,
+  "nota": "ida e volta de Cusipata até o início da trilha — subida final a pé, sem a bike carregada",
+  "arquivo": "vinicunca-montanha-colorida.gpx"
+ },
+ {
+  "id": "machu-picchu",
+  "nome": "Machu Picchu",
+  "estado": "acesso",
+  "km": 61.079,
+  "extra": 0,
+  "nota": "só ida até Ollantaytambo — depois trem; bike fica em Cusco",
+  "arquivo": "machu-picchu.gpx"
+ },
+ {
+  "id": "cruz-condor",
+  "nome": "Cruz del Cóndor",
+  "estado": "preciso",
+  "km": 99.28399999999999,
+  "extra": 84,
+  "nota": "ida e volta",
+  "arquivo": "cruz-del-condor.gpx"
+ },
+ {
+  "id": "cejar",
+  "nome": "Laguna Cejar e Laguna Piedra",
+  "estado": "preciso",
+  "km": 35.307,
+  "extra": 36,
+  "nota": "ida e volta",
+  "arquivo": "laguna-cejar-e-laguna-piedra.gpx"
+ },
+ {
+  "id": "humahuaca",
+  "nome": "Quebrada de Humahuaca",
+  "estado": "preciso",
+  "km": 162.653,
+  "extra": 140,
+  "nota": "ida e volta",
+  "arquivo": "quebrada-de-humahuaca.gpx"
+ },
+ {
+  "id": "quilmes",
+  "nome": "Ruínas de Quilmes",
+  "estado": "preciso",
+  "km": 12.638,
+  "extra": 10,
+  "nota": "ida e volta da Ruta 40",
+  "arquivo": "ruinas-de-quilmes.gpx"
+ },
+ {
+  "id": "el-shincal",
+  "nome": "El Shincal de Quimivil",
+  "estado": "preciso",
+  "km": 16.434,
+  "extra": 10,
+  "nota": "ida e volta de Londres/Ruta 40",
+  "arquivo": "el-shincal-de-quimivil.gpx"
+ },
+ {
+  "id": "talampaya",
+  "nome": "Talampaya e Ischigualasto",
+  "estado": "acesso",
+  "km": 131.005,
+  "extra": 110,
+  "nota": "só ida até as entradas dos parques — circuitos internos guiados, geralmente de carro",
+  "arquivo": "talampaya-e-ischigualasto.gpx"
+ },
+ {
+  "id": "laguna-blanca",
+  "nome": "Parque Nacional Laguna Blanca",
+  "estado": "preciso",
+  "km": 94.584,
+  "extra": 50,
+  "nota": "ida e volta",
+  "arquivo": "parque-nacional-laguna-blanca.gpx"
+ },
+ {
+  "id": "lago-puelo",
+  "nome": "Parque Nacional Lago Puelo",
+  "estado": "preciso",
+  "km": 34.56999999999999,
+  "extra": 34,
+  "nota": "ida e volta",
+  "arquivo": "parque-nacional-lago-puelo.gpx"
+ },
+ {
+  "id": "tortel",
+  "nome": "Caleta Tortel",
+  "estado": "preciso",
+  "km": 46.128,
+  "extra": 46,
+  "nota": "ida e volta",
+  "arquivo": "caleta-tortel.gpx"
+ },
+ {
+  "id": "perito-moreno",
+  "nome": "Glaciar Perito Moreno",
+  "estado": "preciso",
+  "km": 152.54700000000003,
+  "extra": 153,
+  "nota": "ida e volta",
+  "arquivo": "glaciar-perito-moreno.gpx"
+ },
+ {
+  "id": "paine",
+  "nome": "Torres del Paine",
+  "estado": "preciso",
+  "km": 284.909,
+  "extra": 218,
+  "nota": "ida e volta até a portería Laguna Amarga",
+  "arquivo": "torres-del-paine.gpx"
+ },
+ {
+  "id": "pinguino-rei",
+  "nome": "Pinguins-rei (Bahía Inútil)",
+  "estado": "preciso",
+  "km": 35.098,
+  "extra": 35,
+  "nota": "ida e volta",
+  "arquivo": "pinguins-rei-bahia-inutil.gpx"
+ },
+ {
+  "id": "pali-aike",
+  "nome": "Parque Nacional Pali Aike",
+  "estado": "preciso",
+  "km": 93.21,
+  "extra": 54,
+  "nota": "ida e volta da Ruta 255",
+  "arquivo": "parque-nacional-pali-aike.gpx"
+ },
+ {
+  "id": "valdes",
+  "nome": "Península Valdés",
+  "estado": "preciso",
+  "km": 202.039,
+  "extra": 195,
+  "nota": "ida e volta até Puerto Pirámides",
+  "arquivo": "peninsula-valdes.gpx"
+ },
+ {
+  "id": "grutas-del-palacio",
+  "nome": "Grutas del Palacio",
+  "estado": "preciso",
+  "km": 103.28,
+  "extra": 90,
+  "nota": "ida e volta",
+  "arquivo": "grutas-del-palacio.gpx"
+ },
+ {
+  "id": "saltos-monday",
+  "nome": "Saltos del Monday",
+  "estado": "preciso",
+  "km": 15.818999999999999,
+  "extra": 20,
+  "nota": "ida e volta",
+  "arquivo": "saltos-del-monday.gpx"
+ },
+ {
+  "id": "cataratas",
+  "nome": "Cataratas do Iguaçu",
+  "estado": "acesso",
+  "km": 40.426,
+  "extra": 60,
+  "nota": "ida e volta até a portaria — dentro do parque, circulação de ônibus",
+  "arquivo": "cataratas-do-iguacu.gpx"
+ },
+ {
+  "id": "prudentopolis",
+  "nome": "Prudentópolis (Salto São João)",
+  "estado": "preciso",
+  "km": 38.93,
+  "extra": 44,
+  "nota": "ida e volta do centro de Prudentópolis (a rota principal passa pela cidade)",
+  "arquivo": "prudentopolis-salto-sao-joao.gpx"
+ },
+ {
+  "id": "morretes",
+  "nome": "Morretes e Graciosa",
+  "estado": "preciso",
+  "km": 179.855,
+  "extra": 177,
+  "nota": "circuito: desce a Graciosa até Morretes e volta pela BR-277",
+  "arquivo": "morretes-e-graciosa.gpx"
+ },
+ {
+  "id": "ilha-do-mel",
+  "nome": "Ilha do Mel",
+  "estado": "acesso",
+  "km": 119.522,
+  "extra": 80,
+  "nota": "só ida Curitiba → Pontal do Sul pela BR-277/PR-407 (roteado em perfil carro: o trekking não liga Morretes–Paranaguá no OSM) — depois barca para a Ilha do Mel; conferir acostamento/condições da rodovia",
+  "arquivo": "ilha-do-mel.gpx"
+ },
+ {
+  "id": "cananeia-cardoso",
+  "nome": "Cananéia e Ilha do Cardoso",
+  "estado": "acesso",
+  "km": 79.307,
+  "extra": 100,
+  "nota": "só ida até Cananéia — depois barco para a Ilha do Cardoso",
+  "arquivo": "cananeia-e-ilha-do-cardoso.gpx"
+ },
+ {
+  "id": "ilha-grande",
+  "nome": "Ilha Grande",
+  "estado": "acesso",
+  "km": 0.336,
+  "extra": 0,
+  "nota": "acesso até o cais de Angra — depois barco, sem a bike",
+  "arquivo": "ilha-grande.gpx"
+ }
+]

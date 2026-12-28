@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rotas de Bike" xmlns="http://www.topografix.com/GPX/1/1">
+<metadata><name>Desvio: Lençóis Maranhenses</name></metadata>
+<wpt lat="-2.53000" lon="-43.00000"><name>Lençóis Maranhenses</name></wpt>
+<trk><name>Lençóis Maranhenses</name><trkseg>
+<trkpt lat="-2.753863" lon="-42.824619"><ele>6.2</ele></trkpt>
+<trkpt lat="-2.753959" lon="-42.824924"><ele>8.2</ele></trkpt>
+<trkpt lat="-2.754361" lon="-42.824865"><ele>9.0</ele></trkpt>
+<trkpt lat="-2.753820" lon="-42.826339"><ele>9.8</ele></trkpt>
+<trkpt lat="-2.752883" lon="-42.826627"><ele>8.2</ele></trkpt>
+<trkpt lat="-2.750177" lon="-42.826880"><ele>5.0</ele></trkpt>
+<trkpt lat="-2.750190" lon="-42.826528"><ele>5.0</ele></trkpt>
+<trkpt lat="-2.748987" lon="-42.826447"><ele>5.8</ele></trkpt>
+<trkpt lat="-2.749016" lon="-42.826223"><ele>6.0</ele></trkpt>
+<trkpt lat="-2.747491" lon="-42.825359"><ele>4.2</ele></trkpt>
+<trkpt lat="-2.747676" lon="-42.824961"><ele>3.8</ele></trkpt>
+</trkseg></trk>
+</gpx>

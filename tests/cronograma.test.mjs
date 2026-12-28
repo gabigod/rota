@@ -21,10 +21,10 @@ function planoDe(cfg) {
   };
 }
 
-test('cronograma padrão: Ushuaia em 14/03/2028 e 597 dias (igual ao app)', () => {
+test('cronograma padrão: Ushuaia em 15/03/2028 e 598 dias (igual ao app)', () => {
   const { sch } = planoDe(CFG);
-  assert.equal(sch.total, 597);
-  assert.equal(sch.dataDe('ushuaia'), '2028-03-14');
+  assert.equal(sch.total, 598);
+  assert.equal(sch.dataDe('ushuaia'), '2028-03-15');
   assert.equal(sch.dataDe('paine'), '2028-02-23');
   assert.equal(sch.dataDe('lencois-ma'), '2027-04-05');
 });
@@ -35,11 +35,11 @@ test('dias parados editados deslocam as datas e as épocas', () => {
   assert.equal(diasParadosDe(cusco, { ...CFG, paradas: { cusco: 6 } }), 6);
 
   const editado = calcularCronograma(D.stops, D.etapas, { ...CFG, paradas: { cusco: 6 } });
-  assert.equal(editado.dataDe('ushuaia'), '2028-03-19'); // +5 dias
-  assert.equal(editado.total, 602);
+  assert.equal(editado.dataDe('ushuaia'), '2028-03-20'); // +5 dias
+  assert.equal(editado.total, 603);
 
   const semParar = calcularCronograma(D.stops, D.etapas, { ...CFG, paradas: { salvador: 0, cusco: 0 } });
-  assert.equal(semParar.dataDe('ushuaia'), '2028-03-11'); // −2 dias parados e −1 de arredondamento dos trechos
+  assert.equal(semParar.dataDe('ushuaia'), '2028-03-12'); // −2 dias parados e −1 de arredondamento dos trechos
 
   // bate-volta editado manda exato; opcional continua fora do cronograma
   const machu = D.stops.find(s => s.id === 'machu-picchu');
@@ -53,8 +53,8 @@ test('folga sem dados reais: só o plano de referência, sem inventar progresso'
   const f = avaliarFolga({ plano, real: null, hojeISO: '2026-12-18' });
   assert.equal(f.temReal, false);
   assert.equal(f.semaforo, 'verde');
-  assert.equal(f.plano.dataUshuaiaISO, '2028-03-14');
-  assert.equal(f.plano.folgaLimiteDias, 22); // ~3 semanas até 05/04/2028
+  assert.equal(f.plano.dataUshuaiaISO, '2028-03-15');
+  assert.equal(f.plano.folgaLimiteDias, 21); // ~3 semanas até 05/04/2028
   assert.equal(f.dataRitmoRealISO, undefined);
 });
 
@@ -105,7 +105,7 @@ test('folga apertada: menos de 14 dias até o limite é amarelo', () => {
 test('dias editados a mais comem a folga do plano', () => {
   const { plano } = planoDe({ ...CFG, paradas: { cusco: 31 } }); // +30 dias
   const f = avaliarFolga({ plano, real: null, hojeISO: '2026-12-18' });
-  assert.equal(f.plano.dataUshuaiaISO, '2028-04-13');
-  assert.equal(f.plano.folgaLimiteDias, -8);
+  assert.equal(f.plano.dataUshuaiaISO, '2028-04-14');
+  assert.equal(f.plano.folgaLimiteDias, -9);
   assert.equal(f.semaforo, 'vermelho');
 });

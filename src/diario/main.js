@@ -340,7 +340,7 @@ function telaMais() {
     <button data-act="csv-gastos"><span>Gastos em planilha (CSV)</span><span class="dj-seta">›</span></button></div>
     <h2>Ajustes</h2><div class="dj-menu"><button data-act="cfg"><span>Viagem e cotações<small>Saída ${dataLonga(S.cfg.inicio)} · ${n0(S.cfg.metaKm)} km · ${n0(S.cfg.diasPlanejados)} dias</small></span><span class="dj-seta">›</span></button>
     <button data-act="tema"><span>Tema<small>${rotuloTema()}</small></span><span class="dj-seta">›</span></button>
-    ${cfgForaDoPadrao() ? '<button data-act="padrao-novo"><span>Adotar o padrão novo da viagem<small>Saída 20/1/2027 · meta de 26.545 km (a rota) · 597 dias a 60 km/dia. Não apaga registros.</small></span><span class="dj-seta">›</span></button>' : ''}
+    ${cfgForaDoPadrao() ? '<button data-act="padrao-novo"><span>Adotar o padrão novo da viagem<small>Saída 20/1/2027 · meta de 26.545 km (a rota) · 598 dias a 60 km/dia. Não apaga registros.</small></span><span class="dj-seta">›</span></button>' : ''}
     ${temExemplo() ? '<button data-act="limpar-exemplo"><span>Apagar dados de exemplo</span><span class="dj-seta">›</span></button>' : (!S.dias.length && !S.gastos.length ? '<button data-act="exemplo"><span>Ver com dados de exemplo</span><span class="dj-seta">›</span></button>' : '')}</div>
     <p class="dj-nota" style="text-align:center">Tudo fica só no seu celular. O backup é o seu seguro: salve no Drive de vez em quando.</p>`;
   return o;
