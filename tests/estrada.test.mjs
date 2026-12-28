@@ -119,6 +119,26 @@ test('GPX inteiro: waypoints = paradas, aproximados nomeados, Viana presente', (
   assert.equal(dados.gpx.NE.pontos, (gpx.match(/<trkpt /g) || []).length);
 });
 
+test('GPX regional denso: espaçamento mediano do track principal < 150 m', () => {
+  const hav = (a, b) => { const p = Math.PI / 180, h = Math.sin((b[0] - a[0]) * p / 2) ** 2 + Math.cos(a[0] * p) * Math.cos(b[0] * p) * Math.sin((b[1] - a[1]) * p / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(h)); };
+  for (const uf of ['BA', 'AR', 'BO']) {
+    const gpx = readFileSync(new URL(`../public/gpx/${uf.toLowerCase()}.xml`, import.meta.url), 'utf8');
+    const principal = gpx.split('<trk>')[1].split('</trk>')[0];
+    const pts = [...principal.matchAll(/<trkpt lat="([-\d.]+)" lon="([-\d.]+)"/g)].map(m => [Number(m[1]), Number(m[2])]);
+    const dists = pts.slice(1).map((p, i) => hav(pts[i], p)).filter(d => d > 0 && d < 5000).sort((x, y) => x - y);
+    const mediana = dists[Math.floor(dists.length / 2)];
+    assert.ok(mediana < 150, `${uf}: mediana ${Math.round(mediana)} m`);
+  }
+});
+
+test('linha colorida por fase usa a geometria de dados.linha, não o perfil', () => {
+  const html = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
+  const fn = html.slice(html.indexOf('function faseSegments()'), html.indexOf('const PROG_NOME'));
+  assert.match(fn, /flatLL/);            // pontos de dados.linha (routeLL)
+  assert.doesNotMatch(fn, /i % 2/);      // nada de amostrar o perfil a cada 2 km
+  assert.match(html, /const routeLL = DATA\.linha/);
+});
+
 test('água estimada cresce com o trecho sem cidade, sem teto', () => {
   assert.ok(aguaParaGap(300) > 20);
   assert.ok(aguaParaGap(300) > aguaParaGap(100));

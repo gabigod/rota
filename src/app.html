@@ -685,16 +685,24 @@ function updateProgress() {
   const lg = document.getElementById('lg-prog'); if (lg) lg.hidden = !(km >= 1 && progMode === 'apagado');
   renderSwitch();
 }
-/* Trechos do perfil agrupados por fase (o perfil traz a UF de cada km). */
+/* Linha colorida por fase sobre a MESMA geometria do halo (dados.linha,
+   que segue a estrada). Antes ela vinha do perfil a cada 2 km e cortava
+   as curvas em retas, longe da linha preta. A fase de cada ponto sai do
+   km dele ao longo da linha, cruzado com a UF do perfil naquele km. */
 function faseSegments() {
+  prepFlat();
   const segs = [];
-  let atual = null;
-  DATA.perfil.forEach((pt, i) => {
-    const fase = faseOf(pt[3]);
-    if (!atual || atual.fase !== fase) { atual = {fase, pts: []}; segs.push(atual); }
-    if (i % 2 === 0 || i === DATA.perfil.length - 1) atual.pts.push([pt[2], pt[1]]);
-  });
-  return segs;
+  let atual = null, segAnt = -1;
+  for (const [si, , t, p] of flatLL) {
+    const km = Math.min(DATA.perfil.length - 1, Math.round(t / llLen * DATA.regiao.km));
+    const fase = faseOf(DATA.perfil[km][3]);
+    if (!atual || atual.fase !== fase || si !== segAnt) {
+      if (atual && si === segAnt) atual.pts.push(p); // fecha na fronteira
+      atual = {fase, pts: [p]}; segs.push(atual);
+    } else atual.pts.push(p);
+    segAnt = si;
+  }
+  return segs.filter(sg => sg.pts.length > 1);
 }
 const PROG_NOME = {apagado: 'Feito: apagado', escondido: 'Feito: escondido', normal: 'Feito: normal'};
 
