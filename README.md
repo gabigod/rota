@@ -131,8 +131,8 @@ tiver mais de 30 dias (ou nunca tiver sido feito), o painel avisa.
   padrão novo da viagem**, quando quiser.
 - O diário usa o mesmo banco do app standalone (IndexedDB `diario-viagem`),
   então o backup dele importa direto.
-- A rota principal não mudou: 26.545 km, mesmas paradas, mesmos GPX. Os 15
-  desvios novos (Serra das Confusões, Vinicunca, Saltos del Monday, El
+- A rota principal não mudou: 26.545 km, mesmas paradas, mesmos GPX. Os 16
+  desvios novos (Serra das Confusões, Cânions do Viana, Vinicunca, Saltos del Monday, El
   Shincal, Death Road, Sillustani, Ponta do Mel, Costa do Conde, Pali Aike,
   Lago Puelo, Grutas del Palacio, Prudentópolis, Cananéia/Cardoso e Ilha do
   Mel como variantes com barco, Laguna Blanca) são opcionais: ficam fora dos
@@ -193,7 +193,7 @@ node scripts/teste-mapa-offline.mjs  # baixa a Patagônia, corta a rede e confer
 | `src/native.js` | Ponte com o Android: GPX/backup, botão voltar, fontes |
 | `dados/rota.json` | A rota: trajeto, paradas, perfil, água, épocas e desvios opcionais |
 | `public/gpx/` | Um GPX para cada trecho e um para a rota inteira |
-| `planejamento/` | Scripts que geram `dados/rota.json` e os GPX; `adicionar-opcionais.py` inclui os 15 desvios |
+| `planejamento/` | Scripts que geram `dados/rota.json` e os GPX; `adicionar-opcionais.py` inclui os 16 desvios |
 | `tests/` | Testes com o runner do Node (`npm test`) |
 | `capturas/` | Capturas das telas (desktop e celular; `celular-*-amoled.png` no Preto AMOLED) |
 

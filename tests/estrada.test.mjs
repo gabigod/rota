@@ -12,8 +12,8 @@ test('rota principal intacta: 26.545 km e paradas originais presentes', () => {
   assert.equal(dados.perfil.length - 1, 26544);
   assert.ok(paradas.length >= 210);
   const opcionais = dados.stops.filter(s => s.opcional);
-  assert.ok(opcionais.length >= 30, 'opcionais antigos + 15 novos');
-  for (const id of ['serra-confusoes', 'vinicunca', 'saltos-monday', 'el-shincal', 'death-road',
+  assert.ok(opcionais.length >= 30, 'opcionais antigos + 16 novos');
+  for (const id of ['serra-confusoes', 'canions-viana', 'vinicunca', 'saltos-monday', 'el-shincal', 'death-road',
     'sillustani', 'ponta-do-mel', 'costa-do-conde', 'pali-aike', 'lago-puelo', 'grutas-del-palacio',
     'prudentopolis', 'cananeia-cardoso', 'ilha-do-mel', 'laguna-blanca']) {
     const s = dados.stops.find(x => x.id === id);

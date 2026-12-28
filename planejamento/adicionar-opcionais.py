@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adiciona os 15 desvios opcionais ao dados/rota.json (só acréscimos).
+"""Adiciona os 16 desvios opcionais ao dados/rota.json (só acréscimos).
 
 Mecanismo existente: paradas com lateral+opcional ficam fora dos totais e do
 cronograma; km_extra é o extra estimado se fizer o desvio (ida e volta desde
@@ -18,9 +18,14 @@ ARQ = RAIZ / "dados" / "rota.json"
 OPCIONAIS = [
     ("serra-confusoes", "Serra das Confusões", -9.2302, -43.4492, "PI2", "sao-raimundo", 100, 2,
      "Maior parque nacional do Nordeste: cânions, pinturas rupestres e caatinga preservada, com entrada por Caracol.",
-     ["Cânion do Viana e mirantes da serra", "Sítios de pinturas rupestres com guia", "Pôr do sol no alto da chapada"],
+     ["Cânions e mirantes da serra", "Sítios de pinturas rupestres com guia", "Pôr do sol no alto da chapada"],
      "Desvio opcional a partir da rota perto de Caracol (a rota passa pela cidade): são uns 40–55 km até a área de visitação, ida e volta uns 100 km. Guia local é obrigatório e a visita precisa ser combinada antes na sede do parque em Caracol. Melhor de maio a setembro, na seca. Coordenada da entrada por Caracol (aproximada).",
      ([5, 6, 7, 8, 9], "Serra das Confusões na seca: maio a setembro"), {"coord_aprox": True}),
+    ("canions-viana", "Cânions do Viana", -9.3429, -44.1865, "PI2", "sao-raimundo", 160, 3,
+     "Sistema de vales e paredões avermelhados em Bom Jesus (PI), na transição entre cerrado e caatinga, com mirantes, fendas e a Gruta do Viana.",
+     ["Travessia dos cânions entre Bom Jesus e Morro Cabeça no Tempo", "Mirantes e corredores estreitos de pedra", "Gruta do Viana, se o acesso estiver liberado"],
+     "Desvio opcional de expedição, fora dos totais e do cronograma: a rota principal passa ao sul, por Caracol, Guaribas e Morro Cabeça no Tempo. Para encaixar pedalando, o caminho é Caracol → Bom Jesus → Cânions do Viana → Morro Cabeça no Tempo, com cerca de 160 km extras e 3 dias a mais. A travessia Bom Jesus–Morro tem uns 109 km de terra e areia fofa, sem água corrente pelo caminho; conte com empurrar a bike em trechos de areião e calor forte. O acesso é por fazendas particulares e o guia local é recomendado: combine antes em Bom Jesus ou Caracol e confirme as condições da estrada. Melhor na seca, de maio a setembro. A linha tracejada no mapa é só uma aproximação, não é o traçado da estrada.",
+     ([5, 6, 7, 8, 9], "Cânions do Viana na seca: maio a setembro"), {"coord_aprox": True}),
     ("vinicunca", "Vinicunca (Montanha Colorida)", -13.8702, -71.3030, "PEX", "sicuani", 50, 1,
      "A montanha de faixas coloridas a mais de 5.000 m, perto do Ausangate, entre Cusipata e Pitumarca.",
      ["Mirante da montanha colorida", "Vale Vermelho, se o tempo deixar", "Comunidades de Chillihuani no caminho"],
