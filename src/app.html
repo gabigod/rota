@@ -133,6 +133,9 @@ aside{grid-column:2;grid-row:2/4;min-height:0;display:flex;flex-direction:column
 .tag.lat{color:var(--side)}
 .tag.warn{color:var(--warn)}
 .tag.opc{background:none;border:1px dashed var(--side);color:var(--side)}
+.tag.pass{background:none;border:1px solid #C99327;color:#C99327;font-weight:700}
+.passaporte{font-size:13px;margin:0 0 10px;padding:8px 10px;background:var(--panel);border:1px solid #C99327;border-radius:8px}
+.passaporte b{font-weight:600}
 .dt{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .ep{font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--chip)}
 .ep.ok{color:var(--good)}
@@ -342,7 +345,7 @@ body:not([data-secao="rota"]) .ufbar{display:none}
       <button class="zbtn" id="zfit" aria-label="Enquadrar a rota" title="Enquadrar">⤢</button>
     </div>
     <div class="mapa-aviso" id="mapa-aviso" hidden></div>
-    <div class="legend"><span><i></i>Rota</span><span><i class="d"></i>Bate-volta</span><span id="lg-opc"><i class="o"></i>Desvio opcional</span><span><i class="b"></i>Barco</span><span id="lg-aprox"><i class="a"></i>Aproximado</span><span id="lg-prog" hidden><i class="f"></i>Já pedalado</span><button id="lg-apoios" class="lgbtn" aria-pressed="true" title="Mostrar ou esconder as cidades de apoio">● Cidades</button></div>
+    <div class="legend"><span><i></i>Rota</span><span><i class="d"></i>Bate-volta</span><span id="lg-opc"><i class="o"></i>Desvio opcional</span><span><i class="b"></i>Barco</span><span id="lg-aprox"><i class="a"></i>Aproximado</span><span id="lg-prog" hidden><i class="f"></i>Já pedalado</span><span title="Parada com posto da Polícia Federal para tirar passaporte"><i style="background:#C99327;border-radius:50%"></i>🛂 Passaporte</span><button id="lg-apoios" class="lgbtn" aria-pressed="true" title="Mostrar ou esconder as cidades de apoio">● Cidades</button></div>
   </div>
 
   <section class="profile" aria-label="Perfil de altitude">
@@ -848,9 +851,9 @@ function labelPos(d) {
 const short = n => n.replace('Livramento de Nossa Senhora', 'Livramento').replace('Gruta da Pratinha e Lapa Doce', 'Pratinha').replace('São José da Coroa Grande', 'S. J. Coroa Grande');
 function stopStyle(s) {
   const c = colors(), big = BIG.has(s.tipo), sel = selected === s.id;
-  const stroke = done.has(s.id) ? c.good : s.lateral ? c.side : s.tipo === 'Atenção' ? c.warn : c.route;
+  const stroke = done.has(s.id) ? c.good : s.passaporte ? '#C99327' : s.lateral ? c.side : s.tipo === 'Atenção' ? c.warn : c.route;
   const z = map ? map.getZoom() : 4, zb = z < 5 ? 0 : z < 8 ? 1 : 2;
-  return {radius: (big ? [4.5, 6, 7] : [3, 4.5, 5.5])[zb], color: sel ? c.panel : stroke, weight: sel ? 3 : [1.6, 2.2, 2.4][zb], opacity: 1, fillColor: sel ? c.ink : big ? c.route : c.panel, fillOpacity: 1, dashArray: s.opcional && !sel ? '2 2' : null};
+  return {radius: (big ? [4.5, 6, 7] : [3, 4.5, 5.5])[zb] + (s.passaporte ? 1.5 : 0), color: sel ? c.panel : stroke, weight: sel ? 3 : s.passaporte ? 2.8 : [1.6, 2.2, 2.4][zb], opacity: 1, fillColor: sel ? c.ink : big ? c.route : c.panel, fillOpacity: 1, dashArray: s.opcional && !sel ? '2 2' : null};
 }
 function labelTier(s) {
   if (scope === 'NE' && OV.has(s.id)) return 3.5;
@@ -1030,8 +1033,18 @@ function apoioParada(s) {
   return `<div class="apoio"><b>Apoio conhecido</b>${partes.length ? ' — ' + partes.join(' · ') : ''}` +
     (citados.length ? `<br>${citados.map(c => `<span class="cit">${c}</span>`).join('')} <span style="color:var(--muted)">(citado na descrição; confirmar no local)</span>` : '') + `</div>`;
 }
+/* Postos de passaporte (PF): espera é foto de 01/01/2027; agenda muda todo dia. */
+function passaporteParada(s) {
+  if (!s.passaporte && !s.passaporte_perto) return '';
+  const linha = (p, onde) => `<b>${onde}</b> — ${p.posto}. Espera pela vaga em 01/01/2027: <b>${p.espera}</b> (${p.classe}).`;
+  const partes = [];
+  if (s.passaporte) partes.push(linha(s.passaporte, 'Posto da PF aqui'));
+  for (const p of s.passaporte_perto || []) partes.push(linha(p, `Perto daqui: ${p.cidade} (${p.desvio})`));
+  return `<div class="passaporte">🛂 <b>Passaporte</b><br>${partes.join('<br>')}` +
+    `<br><span style="color:var(--muted)">Espera é foto de 01/01/2027 e a agenda muda todo dia — conferir no site da Polícia Federal antes de decidir. Atendimento e retirada são no mesmo posto; produção de 6 a 10 dias úteis. A espera pode ser preenchida com um circuito personalizado, a montar na estrada conforme a cidade escolhida.</span></div>`;
+}
 function renderList() {
-  const sts = query ? stops.filter(s => norm(s.nome).includes(query)) : stops.filter(inScope);
+  const sts = query ? stops.filter(s => norm(s.nome).includes(query) || (query.includes('passaporte') && (s.passaporte || s.passaporte_perto))) : stops.filter(inScope);
   let lastUf = null;
   if (!sts.length) { list.innerHTML = `<p class="foot">Nenhuma parada com esse nome.</p>`; return; }
   list.innerHTML = sts.map((s, idx) => {
@@ -1045,7 +1058,7 @@ function renderList() {
     const opc = !!s.opcional;
     const r = opc ? latDays(s) : restOf(s);
     const extra = isLat ? (s.km_extra ? `<span>${s.km_extra} km extras${s.distancia_desvio ? ` · ${s.distancia_desvio} km ${s.acesso_desvio ? 'de acesso' : 'de desvio'}` : ''}</span>` : `<span>passeio sem bike${s.distancia_desvio ? ` · ${s.distancia_desvio} km de acesso` : ''}</span>`) : (s.ele != null ? `<span>${fmt(s.ele)} m</span>` : '');
-    const meta = `<span class="tag ${isLat ? 'lat' : ''} ${s.tipo === 'Atenção' ? 'warn' : ''}">${s.tipo}</span>` + (opc ? `<span class="tag opc">${s.variante ? 'Variante opcional' : 'Opcional'}</span>` : '') + (s.barco ? `<span class="tag var">⛴ barco</span>` : '') + `<span class="dt">≈ ${fD(SCH.at[s.id])}</span>` + (r ? (opc ? `<span>+${r} ${r > 1 ? 'dias' : 'dia'} se fizer</span>` : `<span>${r} ${r > 1 ? 'dias' : 'dia'} parado</span>`) : '') + extra + chipEpoca(s);
+    const meta = `<span class="tag ${isLat ? 'lat' : ''} ${s.tipo === 'Atenção' ? 'warn' : ''}">${s.tipo}</span>` + (opc ? `<span class="tag opc">${s.variante ? 'Variante opcional' : 'Opcional'}</span>` : '') + (s.barco ? `<span class="tag var">⛴ barco</span>` : '') + (s.passaporte ? `<span class="tag pass">🛂 Passaporte</span>` : s.passaporte_perto ? `<span class="tag pass">🛂 Passaporte perto</span>` : '') + `<span class="dt">≈ ${fD(SCH.at[s.id])}</span>` + (r ? (opc ? `<span>+${r} ${r > 1 ? 'dias' : 'dia'} se fizer</span>` : `<span>${r} ${r > 1 ? 'dias' : 'dia'} parado</span>`) : '') + extra + chipEpoca(s);
     let card = '';
     if (open) {
       const ce = etapaPara[s.id];
@@ -1060,7 +1073,7 @@ function renderList() {
         <span class="padrao">${ed != null ? `editado por você · padrão: ${diasPadrao}` : 'padrão do cronograma'}</span>
         ${ed != null ? `<button class="reset" data-dias-reset="${s.id}">voltar ao padrão</button>` : ''}</div>`;
       card = `<div class="card">
-        ${arteParada(s)}${caminho}${dayPlan(ce)}${stepper}<p>${s.resumo}</p>${apoioParada(s)}
+        ${arteParada(s)}${caminho}${dayPlan(ce)}${stepper}<p>${s.resumo}</p>${passaporteParada(s)}${apoioParada(s)}
         <ul>${s.fazer.map(f => `<li>${f}</li>`).join('')}</ul>
         <div class="dica">${s.dica}</div>
         ${isLat ? `<p class="caminho"><b>${s.variante ? 'Variante opcional' : opc ? 'Desvio opcional' : 'Bate-volta'}:</b> ${opc ? 'fica fora do cronograma e da conta de km.' : 'já entra na conta de km e de dias.'}${s.barco ? ' <b>Tem barco no caminho</b> — confirme horários e se levam a bike.' : ''} ${opc ? `Se fizer, a viagem fica uns <b>${r} ${r > 1 ? 'dias' : 'dia'}</b> mais longa.` : ''}${s.coord_aprox ? ' Coordenada aproximada (entrada/acesso, não o atrativo em si).' : ''} ${s.tracado_preciso ? `A linha tracejada no mapa é o <b>traçado medido das estradas</b> (${s.distancia_desvio} km${s.subida_desvio ? `, uns ${fmt(s.subida_desvio)} m de subida` : ''}), com GPX para baixar e navegar.` : s.acesso_desvio ? `A linha tracejada é o <b>acesso medido até o porto/portaria/embarque</b> (${s.distancia_desvio} km) — depois é barco, tour ou trilha, não se chega pedalando ao ponto. GPX do acesso para baixar.` : 'A linha tracejada no mapa é só a direção do desvio, não o traçado da estrada.'}${s.nota_desvio ? ` ${s.nota_desvio}.` : ''}</p>` : ''}
